@@ -1,0 +1,23 @@
+# Render Blueprint: one-click deploy of PrintBazaar as an HTTPS website / installable PWA.
+# https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: printbazaar
+    runtime: node
+    # A persistent disk (needed so accounts, gigs, chats and uploads survive restarts)
+    # requires a paid instance. Change to "free" for a throwaway demo whose data resets.
+    plan: starter
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: printbazaar-data
+      mountPath: /var/data
+      sizeGB: 1

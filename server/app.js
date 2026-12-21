@@ -67,6 +67,13 @@ app.use((req, res, next) => {
   res.setHeader('X-Frame-Options', 'DENY');
   next();
 });
+app.use((req, res, next) => {
+  if (process.env.NODE_ENV === 'production' && !req.secure && req.path !== '/healthz') {
+    return res.redirect(301, `https://${req.get('host')}${req.originalUrl}`);
+  }
+  if (req.secure) res.setHeader('Strict-Transport-Security', 'max-age=15552000');
+  next();
+});
 app.use(express.json({ limit: '200kb' }));
 app.use(auth.loadUser);
 
@@ -136,6 +143,12 @@ app.post(
 app.post('/api/auth/logout', (req, res) => {
   if (req.sessionToken) db.prepare('DELETE FROM sessions WHERE token = ?').run(req.sessionToken);
   res.clearCookie(auth.COOKIE, { path: '/' });
+  res.json({ ok: true });
+});
+
+// Health check for hosting platforms.
+app.get('/healthz', (_req, res) => {
+  db.prepare('SELECT 1').get();
   res.json({ ok: true });
 });
 

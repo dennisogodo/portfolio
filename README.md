@@ -2,6 +2,8 @@
 
 PrintBazaar is a marketplace in the style of Fiverr, built for printing. Independent printers list their print services ("gigs"). Each gig has up to three priced packages (Basic, Standard and Premium). Anyone, anywhere, can browse services, compare prices, message a printer about a specific job, receive a custom offer and place an order.
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/dennisogodo/portfolio)
+
 It is an installable Progressive Web App: it works on phones and desktops, can be added to the home screen, keeps pages you have already viewed available offline, and updates the inbox in real time.
 
 ## Features
@@ -54,16 +56,32 @@ npm run seed    # wipe and reseed the demo data
 npm test        # API tests: permissions, offer → order → review lifecycle
 ```
 
-Environment variables: `PORT` (default 3000), `DATA_DIR` (default `./data`; holds the SQLite database and uploads), `NODE_ENV=production` (marks the session cookie as Secure), and `SEED=0` (turns off the demo data).
+Environment variables: `PORT` (default 3000), `DATA_DIR` (default `./data`; holds the SQLite database and uploads), `NODE_ENV=production` (HTTPS redirect, HSTS and a Secure session cookie), and `SEED=0` (turns off the demo data).
 
-### Docker
+## Putting it online (website + installable app)
+
+A PWA must be served over **HTTPS** before phones and browsers offer "Install app". The quickest route is Render, which provides HTTPS automatically.
+
+1. Click **Deploy to Render** above (or in Render choose **New → Blueprint** and pick this repository). Sign in with GitHub when asked.
+2. Render reads `render.yaml` and sets everything up: Node 22, production mode, a health check and a 1 GB persistent disk for the database and uploaded files.
+3. Click **Apply**. After a few minutes your site is live at `https://printbazaar-xxxx.onrender.com`.
+4. Open that address on a phone. Chrome on Android shows **Install app**; on iPhone use Safari → Share → **Add to Home Screen**.
+5. *(Optional)* Use your own domain: in Render open the service → **Settings → Custom Domains**, add e.g. `print.yourdomain.com`, and create the DNS record Render shows you. HTTPS for the domain is issued automatically.
+
+**Cost:** the persistent disk needs a paid instance (Render's *Starter* plan). If you change `plan: starter` to `plan: free` in `render.yaml` it costs nothing, but the free instance sleeps when idle and **all accounts, gigs and messages are wiped on every restart**, so only use that for a quick demo.
+
+Every push to the branch Render watches redeploys the site automatically. Tests run on GitHub Actions for every push and pull request.
+
+In production the server redirects plain HTTP to HTTPS, sends HSTS, and marks the login cookie `Secure`.
+
+### Docker (any other host)
 
 ```bash
 docker build -t printbazaar .
 docker run -p 3000:3000 -v printbazaar-data:/data printbazaar
 ```
 
-> **Installing as an app:** browsers only allow a PWA to be installed over **HTTPS** (or on `localhost`). Put it behind any HTTPS host or reverse proxy, such as Caddy, Nginx with Let's Encrypt, Render, Railway or Fly.io.
+Put it behind an HTTPS reverse proxy (Caddy, Nginx + Let's Encrypt) that sets `X-Forwarded-Proto`. Fly.io and Railway also work: mount a volume and set `DATA_DIR` to it.
 
 ## Project structure
 
