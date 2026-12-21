@@ -1,0 +1,8 @@
+**/node_modules
+**/dist
+**/.env
+**/.expo
+mobile/ios
+mobile/android
+docs
+e2e

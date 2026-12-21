@@ -23,7 +23,7 @@ export function Screen({ children, title, back, right, onRefresh, busy, scroll =
   return (
     <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: inset.top }}>
       {(title || back) && (
-        <View style={s.bar}>
+        <View style={[s.bar, back && { paddingLeft: 10 }]}>
           {back && <IconButton icon="back" label="Go back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}
           <H size={22} style={{ flex: 1 }} lines={1}>{title ?? ''}</H>
           {right}
@@ -161,7 +161,7 @@ export const IconButton = ({ icon, label, onPress, badge, color }: { icon: IconN
 );
 
 const s = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 10, paddingRight: 10, minHeight: 54, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 18, paddingRight: 10, minHeight: 54, width: '100%', maxWidth: 640, alignSelf: 'center' },
   btn: { flexDirection: 'row', gap: 8, borderRadius: R.md, alignItems: 'center', justifyContent: 'center' },
   card: { backgroundColor: C.surface, borderRadius: R.lg, padding: 14, gap: 10 },
   input: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: R.md, minHeight: 50, paddingHorizontal: 14, color: C.text, fontFamily: F.body, fontSize: 16 },

@@ -139,4 +139,12 @@ describe('administration', () => {
     expect(log.map((l: any) => l.action)).toEqual(expect.arrayContaining(['settings.update', 'wallet.adjust', 'user.update']));
     for (const p of ['overview', 'transactions', 'payments', 'reconcile', 'packages', 'rooms', 'reports', 'flags', 'revenue', 'games', 'settings', 'admins']) await ok(owner, 'GET', `/admin/api/${p}`);
   });
+  it('lets an owner rename a game', async () => {
+    const owner = await user();
+    await pool.query(`insert into admin_users values ($1,'owner')`, [owner.id]);
+    const g = (await ok(owner, 'GET', '/admin/api/games')).find((x: any) => x.id === 'scrabble');
+    await ok(owner, 'PUT', '/admin/api/games/scrabble', { ...g, name: 'Word Duel' });
+    expect((await ok(owner, 'GET', '/games')).find((x: any) => x.id === 'scrabble').name).toBe('Word Duel');
+    await ok(owner, 'PUT', '/admin/api/games/scrabble', g);
+  });
 });

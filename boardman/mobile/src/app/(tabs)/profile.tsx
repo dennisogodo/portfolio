@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 import { Badges, StatTable } from '@/Badges';
 import { api } from '@/lib/api';
 import { useApp } from '@/lib/live';
-import { C } from '@/theme';
+import { C, F } from '@/theme';
 import { Avatar, Card, H, Icon, Loading, Row, Screen, Section, T, type IconName } from '@/ui';
 
 export default function Profile() {
@@ -33,7 +33,7 @@ export default function Profile() {
           {!!me.bio && <T size={14}>{me.bio}</T>}
         </View>
       </Row>
-      <Card><Row style={{ justifyContent: 'space-around' }}>{([['Won', sum('wins')], ['Lost', sum('losses')], ['Drawn', sum('draws')]] as const).map(([l, n]) => <View key={l} style={{ alignItems: 'center' }}><H size={28}>{n}</H><T muted size={13}>{l}</T></View>)}</Row></Card>
+      <Card><Row style={{ justifyContent: 'space-around' }}>{([['Won', sum('wins')], ['Lost', sum('losses')], ['Drawn', sum('draws')]] as const).map(([l, n]) => <View key={l} style={{ alignItems: 'center' }}><H size={26} style={{ fontFamily: F.bold }}>{n}</H><T muted size={13}>{l}</T></View>)}</Row></Card>
       <Card style={{ gap: 0, paddingVertical: 4 }}>{link('people', 'Friends', '/friends')}{link('bell', 'Notifications', '/notifications', me.unread)}{link('gear', 'Privacy and settings', '/settings')}</Card>
       <Section title="Game record"><StatTable stats={me.stats} /></Section>
       <Section title="Favourite games"><Row gap={8} style={{ flexWrap: 'wrap' }}>{games.map((g) => { const on = me.favouriteGames.includes(g.id); return <Pressable key={g.id} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={g.name} onPress={() => fav(g.id)} style={{ minHeight: 42, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: on ? C.gold : C.line, backgroundColor: on ? C.greenLift : C.surface }}><T size={14} color={on ? C.text : C.muted}>{g.name}</T></Pressable>; })}</Row></Section>

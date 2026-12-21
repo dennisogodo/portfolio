@@ -7,7 +7,7 @@ import { useApp, useFetch } from '@/lib/live';
 import { C, coins, F } from '@/theme';
 import { Button, Card, Choice, Coins, Empty, H, Loading, Row, Screen, Section, T } from '@/ui';
 
-const KIND: Record<string, string> = { purchase: 'Purchase', bonus: 'Bonus', stake_lock: 'Stake reserved', stake_refund: 'Stake returned', stake_loss: 'Stake played', winnings: 'Winnings', adjustment: 'Adjustment', purchase_reversal: 'Purchase reversed' };
+const KIND: Record<string, string> = { purchase: 'Purchase', bonus: 'Bonus', stake_lock: 'Stake reserved', stake_refund: 'Stake returned', stake_loss: 'Reserved stake used', winnings: 'Winnings', adjustment: 'Adjustment', purchase_reversal: 'Purchase reversed' };
 interface Tx { id: number; kind: string; available: number; locked: number; balance: number; commission: number | null; note: string; room: string | null; at: string }
 
 export default function Wallet() {
@@ -26,7 +26,7 @@ export default function Wallet() {
     <Screen title="Wallet" onRefresh={() => { reload(); void refresh(); }} busy={w.busy}>
       {!d ? <Loading error={w.error} onRetry={reload} /> : <>
         <View style={{ backgroundColor: C.green, borderRadius: 20, padding: 20, gap: 16 }}>
-          <View><T color="#C9D8CF">Available Boardcoins</T><H size={44} style={{ color: C.gold }}>{coins(d.available)}</H></View>
+          <View><T color="#C9D8CF">Available Boardcoins</T><H size={42} style={{ color: C.gold, fontFamily: F.bold }}>{coins(d.available)}</H></View>
           <Row style={{ justifyContent: 'space-between' }}>{([['Total', d.available + d.locked], ['In play', d.locked], ['Won so far', d.winnings]] as const).map(([l, n]) => <View key={l}><T size={13} color="#C9D8CF">{l}</T><T bold size={17}>{coins(n)}</T></View>)}</Row>
           <Button title="Get Boardcoins" onPress={() => router.push('/market')} />
         </View>
@@ -34,10 +34,10 @@ export default function Wallet() {
       </>}
       <Choice value={tab} onChange={setTab} options={[{ value: 'activity', label: 'Activity' }, { value: 'payments', label: 'Payments' }]} />
       {tab === 'activity' ? (tx === null ? <Loading /> : !tx.length ? <Empty title="No activity yet" text="Purchases, stakes, refunds and winnings are listed here." /> : <Card style={{ gap: 0 }}>
-        {tx.map((t, i) => { const n = t.available || t.locked; return (
+        {tx.map((t, i) => { return (
           <Pressable key={t.id} disabled={!t.room} accessibilityRole={t.room ? 'button' : undefined} onPress={() => router.push(`/room/${t.room}`)} style={{ paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderColor: C.line, flexDirection: 'row', gap: 12 }}>
             <View style={{ flex: 1 }}><T bold>{KIND[t.kind]}</T><T muted size={13}>{when(t.at)}{t.commission !== null ? `. Boardman commission ${coins(t.commission)}` : t.kind === 'adjustment' ? `. ${t.note}` : ''}</T></View>
-            <View style={{ alignItems: 'flex-end' }}><T bold color={t.available > 0 ? C.success : C.text} style={{ fontFamily: F.bold }}>{n > 0 && t.available > 0 ? '+' : ''}{coins(t.available || t.locked)}</T><T muted size={13}>{coins(t.balance)}</T></View>
+            <View style={{ alignItems: 'flex-end' }}>{t.available ? <T bold color={t.available > 0 ? C.success : C.text}>{t.available > 0 ? '+' : ''}{coins(t.available)}</T> : <T muted size={14}>{coins(Math.abs(t.locked))}</T>}<T muted size={13}>{coins(t.balance)}</T></View>
           </Pressable>); })}
         {more && <Button small kind="quiet" title="Show more" onPress={() => load(tx.at(-1)!.id)} />}
       </Card>) : !pay.data ? <Loading error={pay.error} onRetry={pay.reload} /> : !pay.data.length ? <Empty title="No payments yet" /> : pay.data.map((p) => (

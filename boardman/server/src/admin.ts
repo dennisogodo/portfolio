@@ -198,12 +198,12 @@ export function adminRoutes(app: FastifyInstance, authenticate: (req: FastifyReq
   app.put('/admin/api/games/:game', async (req) => {
     const a = await guard(req, 'games');
     const b = z.object({
-      enabled: z.boolean(), min_players: z.number().int().min(2).max(4), max_players: z.number().int().min(2).max(4), turn_seconds: z.number().int().min(5).max(3600),
+      name: z.string().trim().min(2).max(30), enabled: z.boolean(), min_players: z.number().int().min(2).max(4), max_players: z.number().int().min(2).max(4), turn_seconds: z.number().int().min(5).max(3600),
       match_seconds: z.number().int().min(60).max(10800).nullable(), min_stake: z.number().int().min(1), max_stake: z.number().int().min(1), options: z.record(z.string(), z.unknown()),
     }).refine((g) => g.max_stake >= g.min_stake && g.max_players >= g.min_players, 'Maximum is below minimum').parse(req.body);
     const game = String((req.params as any).game);
-    const r = await one(pool, `update games set enabled=$2, min_players=$3, max_players=$4, turn_seconds=$5, match_seconds=$6, min_stake=$7, max_stake=$8, options=$9 where id=$1 returning *`,
-      [game, b.enabled, b.min_players, b.max_players, b.turn_seconds, b.match_seconds, b.min_stake, b.max_stake, b.options]);
+    const r = await one(pool, `update games set enabled=$2, min_players=$3, max_players=$4, turn_seconds=$5, match_seconds=$6, min_stake=$7, max_stake=$8, options=$9, name=$10 where id=$1 returning *`,
+      [game, b.enabled, b.min_players, b.max_players, b.turn_seconds, b.match_seconds, b.min_stake, b.max_stake, b.options, b.name]);
     if (!r) throw notFound();
     await audit(pool, a.id, 'game.update', game, b, req.ip);
     return r;

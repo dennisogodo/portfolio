@@ -13,16 +13,16 @@
       "package": "app.boardman.club",
       "adaptiveIcon": { "foregroundImage": "./assets/adaptive.png", "backgroundColor": "#123C32" },
       "permissions": ["ACCESS_COARSE_LOCATION"],
-      "blockedPermissions": ["android.permission.ACCESS_FINE_LOCATION", "android.permission.RECORD_AUDIO"]
+      "blockedPermissions": ["android.permission.ACCESS_FINE_LOCATION", "android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW"]
     },
     "web": { "output": "single", "favicon": "./assets/favicon.png", "bundler": "metro" },
     "plugins": [
       "expo-router",
       ["expo-splash-screen", { "backgroundColor": "#101713", "image": "./assets/splash.png", "imageWidth": 160 }],
-      ["expo-location", { "locationWhenInUsePermission": "Boardman uses your approximate location to show players near you. Other players only ever see a distance range." }],
+      ["expo-location", { "locationAlwaysAndWhenInUsePermission": false, "locationAlwaysPermission": false, "motionUsagePermission": false, "locationWhenInUsePermission": "Boardman uses your approximate location to show players near you. Other players only ever see a distance range." }],
       ["expo-image-picker", { "photosPermission": "Choose a profile picture.", "cameraPermission": false, "microphonePermission": false }],
-      ["expo-audio", { "microphonePermission": false }],
-      "expo-secure-store",
+      ["expo-audio", { "microphonePermission": false, "enableBackgroundPlayback": false }],
+      ["expo-secure-store", { "faceIDPermission": false }],
       "expo-font"
     ],
     "experiments": { "typedRoutes": false }

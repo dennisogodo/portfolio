@@ -82,7 +82,7 @@ try {
   await btn(black, 'Close room').click();
   step('rematch room offered and closed');
 
-  await Promise.all([a, b].map(async (p) => { await p.goto(`${base}/match?game=whot`); await btn(p, 'Find a game').click(); }));
+  await Promise.all([a, b].map(async (p) => { await p.goto(`${base}/match?game=whot`); await p.getByRole('switch', { name: 'Match my skill level' }).click(); await btn(p, 'Find a game').click(); }));
   await Promise.all([a, b].map((p) => p.getByTestId('market').waitFor()));
   step('global matchmaking paired both players for Whot');
   const w = a.url().match(/room\/([0-9a-f-]+)/)[1];
@@ -110,7 +110,7 @@ try {
     if (game === 'ludo') await btn(p, 'Roll').click();
     if (game === 'ayo') await p.getByTestId(`pit-${me.view.legal[1]}`).click();
     if (game === 'monopoly') { await btn(p, 'Roll dice').click(); await p.waitForTimeout(700); const buy = p.getByRole('button', { name: /^Buy for/ }); if (await buy.count()) await buy.click(); }
-    if (game === 'scrabble') { await p.getByTestId('rack-0').click(); await p.getByTestId('cell-7-7').click(); await p.getByTestId('rack-1').click(); if (me.view.rack[0] === '_') await btn(p, 'A').click(); await p.getByTestId('cell-7-8').click(); await shot(p, '09-scrabble-laying'); await btn(p, 'Recall').click(); await btn(p, 'Pass').click(); }
+    if (game === 'scrabble') { for (const i of [0, 1]) { await p.getByTestId(`rack-${i}`).click(); await p.getByTestId(`cell-7-${7 + i}`).click(); if (me.view.rack[i] === '_') await btn(p, 'A').click(); } await shot(p, '09-scrabble-laying'); await btn(p, 'Recall').click(); await btn(p, 'Pass').click(); }
     await p.waitForFunction((x) => fetch(x, { headers: { authorization: `Bearer ${localStorage.getItem('boardman.token')}` } }).then((q) => q.json()).then((j) => j.session.version > 0), `/api/rooms/${r}`);
     await c.goto(`${base}/room/${r}`);
     await c.getByText(/^Watching\./).waitFor();
