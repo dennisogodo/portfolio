@@ -126,8 +126,12 @@ export async function startRealtime(server: Server, log: (e: unknown, what: stri
   return async () => {
     closed = true;
     clearInterval(beat);
-    for (const c of clients) c.ws.close(1001, 'server restarting');
+    const open = [...clients];
+    for (const c of open) c.ws.close(1001, 'server restarting');
     wss.close();
+    // A phone that has lost its network never answers the close, so do not wait for it.
+    await new Promise((r) => setTimeout(r, open.length ? 500 : 0));
+    for (const c of open) c.ws.terminate();
     await listener?.end().catch(() => {});
     await pool.query('delete from presence where instance = $1', [config.instance]).catch(() => {});
   };

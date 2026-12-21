@@ -50,7 +50,7 @@ export async function apiRoutes(app: FastifyInstance, { auth, geo, limit }: Rout
     if (code) await sendCode(b.email, 'verify', code).catch((e) => req.log.error(e));
     return { token, userId: id };
   });
-  app.post('/auth/login', limit(10), async (req) => {
+  app.post('/auth/login', limit(30), async (req) => {
     const b = z.object({ email: z.string().max(200), password: z.string().max(128) }).parse(req.body);
     const u = await one(pool, 'select id, password_hash, status from users where lower(email) = lower($1)', [b.email]);
     if (!(await checkPassword(b.password, u?.password_hash)) || !u) throw new ApiError(401, 'bad_login', 'Wrong email or password');

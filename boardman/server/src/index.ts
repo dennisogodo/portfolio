@@ -17,6 +17,7 @@ const payments = setInterval(() => void reconcilePending(log).catch((e) => log(e
 if (config.production && !config.smtpUrl) app.log.warn('SMTP_URL is not set: verification and reset emails cannot be sent');
 
 const stop = async () => {
+  setTimeout(() => process.exit(1), 10_000).unref();
   clearInterval(payments);
   stopSweeper();
   await stopRealtime();

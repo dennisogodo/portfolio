@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { buildApp } from '../src/app';
 import { outbox } from '../src/auth';
 import { one, pool } from '../src/db';
 import { balance, books, call, ok, setup, teardown, user } from './helpers';
@@ -50,6 +51,20 @@ describe('accounts', () => {
   it('checks avatar contents, not just the header', async () => {
     const a = await user();
     expect((await call(a, 'PUT', '/me/avatar', '<script>', { 'content-type': 'image/png' })).status).toBe(400);
+  });
+});
+
+describe('rate limits', () => {
+  it('count per account, and per address for anyone without a valid session', async () => {
+    const limited = await buildApp();
+    const [a, b] = [await user(), await user()];
+    const hit = (token: string) => limited.inject({ method: 'GET', url: '/api/players?q=zz', headers: { authorization: `Bearer ${token}` } }).then((r) => r.statusCode);
+    for (let i = 0; i < 300; i++) await hit(a.token);
+    expect(await hit(a.token)).toBe(429);
+    expect(await hit(b.token)).toBe(200);
+    for (let i = 0; i < 300; i++) await hit(`fake${i}`);
+    expect(await hit('another-fake')).toBe(429);
+    await limited.close();
   });
 });
 

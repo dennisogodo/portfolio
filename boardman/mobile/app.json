@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Boardman",
+    "slug": "boardman",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "boardman",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#101713",
+    "icon": "./assets/icon.png",
+    "ios": { "bundleIdentifier": "app.boardman.club", "supportsTablet": true },
+    "android": {
+      "package": "app.boardman.club",
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive.png", "backgroundColor": "#123C32" },
+      "permissions": ["ACCESS_COARSE_LOCATION"],
+      "blockedPermissions": ["android.permission.ACCESS_FINE_LOCATION", "android.permission.RECORD_AUDIO"]
+    },
+    "web": { "output": "single", "favicon": "./assets/favicon.png", "bundler": "metro" },
+    "plugins": [
+      "expo-router",
+      ["expo-splash-screen", { "backgroundColor": "#101713", "image": "./assets/splash.png", "imageWidth": 160 }],
+      ["expo-location", { "locationWhenInUsePermission": "Boardman uses your approximate location to show players near you. Other players only ever see a distance range." }],
+      ["expo-image-picker", { "photosPermission": "Choose a profile picture.", "cameraPermission": false, "microphonePermission": false }],
+      ["expo-audio", { "microphonePermission": false }],
+      "expo-secure-store",
+      "expo-font"
+    ],
+    "experiments": { "typedRoutes": false }
+  }
+}
