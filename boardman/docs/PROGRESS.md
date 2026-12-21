@@ -25,7 +25,7 @@ Last updated 21 December 2026.
 | Email | Needs an SMTP account |
 | iOS and Android | The native code bundles and native projects generate, but no app has been compiled or run on a phone |
 | Docker image | Its install and start steps were run by hand; the image itself has not been built |
-| CI and EAS configuration | Written, not yet confirmed by a run |
+| EAS build profiles | Written, not yet used for a build |
 
 ## Outstanding
 
@@ -62,6 +62,7 @@ Legal advice, payment-provider approval, trademark decision, domain, hosting, SM
 | Engine tests | 42 of 42 pass |
 | Server tests | 34 of 34 pass |
 | Type checks | Clean |
+| GitHub CI (type checks, tests, server and web builds) | Passes |
 | Browser run through the app | Passes |
 | Web, iOS and Android bundles | Build |
 | Devices, live payments, email delivery, load | Not tested |
