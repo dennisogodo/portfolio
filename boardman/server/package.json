@@ -1,0 +1,41 @@
+{
+  "name": "@boardman/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../.env src/index.ts",
+    "build": "esbuild src/index.ts src/cli.ts --bundle --platform=node --format=esm --packages=external --alias:@boardman/engine=../packages/engine/src/index.ts --external:chess.js --outdir=dist",
+    "start": "node dist/index.js",
+    "migrate": "tsx --env-file-if-exists=../.env src/cli.ts migrate",
+    "seed": "tsx --env-file-if-exists=../.env src/cli.ts seed",
+    "admin": "tsx --env-file-if-exists=../.env src/cli.ts admin",
+    "reconcile": "tsx --env-file-if-exists=../.env src/cli.ts reconcile",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@boardman/engine": "*",
+    "@fastify/cors": "^11.0.0",
+    "@fastify/helmet": "^13.0.0",
+    "@fastify/rate-limit": "^11.0.0",
+    "@fastify/static": "^11.0.0",
+    "chess.js": "^1.4.0",
+    "fastify": "^5.12.10",
+    "nodemailer": "^10.6.0",
+    "pg": "^8.23.1",
+    "word-list": "^4.1.0",
+    "ws": "^8.23.4",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/nodemailer": "^8.0.0",
+    "@types/pg": "^8.0.0",
+    "@types/ws": "^8.0.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.0.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

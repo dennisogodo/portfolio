@@ -1,0 +1,15 @@
+{
+  "name": "boardman",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["packages/*", "server", "mobile"],
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "dev:server": "npm run dev -w server",
+    "dev:mobile": "npm run start -w mobile",
+    "migrate": "npm run migrate -w server",
+    "seed": "npm run seed -w server",
+    "test": "npm run test -w @boardman/engine && npm run test -w server",
+    "typecheck": "npm run typecheck -w @boardman/engine && npm run typecheck -w server && npm run typecheck -w mobile"
+  }
+}
