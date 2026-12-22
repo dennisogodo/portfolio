@@ -48,7 +48,7 @@ const pages = {
   Overview: [null, async () => {
     const o = await call('GET', '/overview');
     const f = (l, n) => h('div', {}, h('strong', {}, num(n)), h('span', {}, l));
-    return [h('div', { class: 'facts' }, f('Registered players', o.users), f('Online now', o.online), f('Games in progress', o.active_games), f('Rooms waiting', o.open_rooms), f('Coins held as stakes', o.coins_locked), f('Open reports', o.open_reports), f('Open fraud flags', o.open_flags), f('Payments to review', o.payment_mismatches))];
+    return [h('div', { class: 'facts' }, f('Registered players', o.users), f('Online now', o.online), f('Games in progress', o.active_games), f('Rooms waiting', o.open_rooms), f('Coins held as stakes', o.coins_locked), f('Earned by playing (coins)', o.play_rewards), f('Waiting for Boardcoin news', o.news_list), f('Open reports', o.open_reports), f('Open fraud flags', o.open_flags), f('Payments to review', o.payment_mismatches))];
   }],
   Users: ['users.read', async () => {
     const s = st('u');
@@ -119,7 +119,8 @@ const pages = {
       ['commission_bps', 'Commission (%)', 'Applies to challenges created from now on.', 'percent'], ['staking_enabled', 'Staked challenges are on', 'Get legal advice for each country before turning this on.', 'bool'], ['staking_countries', 'Countries where staking is allowed', 'Two-letter codes separated by commas, for example NG, GH', 'list'],
       ['staking_min_age', 'Minimum age to stake', '', 'int'], ['staking_requires_kyc', 'Identity check needed to stake', '', 'bool'], ['min_stake', 'Smallest stake', '', 'int'], ['max_stake', 'Largest stake', '', 'int'], ['blocked_countries', 'Countries where Boardman is unavailable', 'Two-letter codes', 'list'],
       ['purchases_enabled', 'Boardcoin sales are on', '', 'bool'], ['payment_providers', 'Payment providers', `Configured on this server: ${Object.entries(providers).filter(([, v]) => v).map(([k]) => k).join(', ') || 'none'}`, 'names'], ['welcome_bonus', 'Welcome bonus (coins)', 'Given once, after the email is confirmed.', 'int'],
-      ['room_expiry_minutes', 'Open rooms expire after (minutes)', '', 'int'], ['disconnect_grace_seconds', 'Time to reconnect (seconds)', 'After this a player forfeits.', 'int'], ['max_missed_turns', 'Missed turns before forfeit', '', 'int'], ['announcement', 'Announcement on the home screen', '', 'text'],
+      ['room_expiry_minutes', 'Open rooms expire after (minutes)', '', 'int'], ['disconnect_grace_seconds', 'Time to reconnect (seconds)', 'After this a player forfeits.', 'int'], ['max_missed_turns', 'Missed turns before forfeit', '', 'int'], ['daily_reward', 'Daily play reward (coins)', 'For finishing a game each day. Climbs to double on day 7 of a streak. 0 turns it off.', 'int'], ['era_size', 'Coins per era', 'The daily reward halves each time players have earned this many coins by playing.', 'int'], ['teaser_enabled', 'Show the Boardcoin teaser', 'Digital-asset advertising may need a regulator\'s approval first. Take advice before launch.', 'bool'], ['teaser_title', 'Teaser title', '', 'text'], ['teaser_text', 'Teaser text', 'Never state a price, a date or a promise to convert.', 'text'],
+      ['announcement', 'Announcement on the home screen', '', 'text'],
     ];
     const inputs = {};
     const show1 = (k, t) => (t === 'percent' ? s[k] / 100 : t === 'list' || t === 'names' ? s[k].join(', ') : s[k]);
@@ -134,7 +135,8 @@ const pages = {
       await call('PATCH', '/settings', patch); toast('Settings saved'); await show();
     }) }, F.map(([k, l, hint, t]) => { const i = (inputs[k] = h('input', t === 'bool' ? { type: 'checkbox', checked: s[k] } : { type: t === 'int' || t === 'percent' ? 'number' : 'text', step: t === 'percent' ? '0.01' : null, value: show1(k, t) })); i.disabled = !can('settings'); return t === 'bool' ? h('label', { class: 'check' }, i, h('span', {}, l, hint && h('br'), hint && h('small', {}, hint))) : h('label', {}, l, i, hint && h('small', {}, hint)); }), can('settings') && h('button', { class: 'main' }, 'Save settings'));
     const title = h('input', { required: true, minLength: 3, maxLength: 80 }), body = h('textarea', { maxLength: 300 });
-    return [form, can('settings') && h('h2', {}, 'Send a notification to every player'), can('settings') && h('form', { class: 'grid', onsubmit: run(async () => { if (!confirm('Send this to every player?')) return; await call('POST', '/broadcast', { title: title.value, body: body.value }); title.value = body.value = ''; toast('Sent'); }) }, h('label', {}, 'Title', title), h('label', {}, 'Message', body), h('button', {}, 'Send'))];
+    const only = h('input', { type: 'checkbox' });
+    return [form, can('settings') && h('h2', {}, 'Send a notification'), can('settings') && h('form', { class: 'grid', onsubmit: run(async () => { if (!confirm(only.checked ? 'Send this to players waiting for Boardcoin news?' : 'Send this to every player?')) return; await call('POST', '/broadcast', { title: title.value, body: body.value, listOnly: only.checked }); title.value = body.value = ''; toast('Sent'); }) }, h('label', {}, 'Title', title), h('label', {}, 'Message', body), h('label', { class: 'check' }, only, 'Only players who tapped "Tell me first" about Boardcoin'), h('button', {}, 'Send'))];
   }],
   'Audit log': ['admins', async () => {
     const s = st('a');

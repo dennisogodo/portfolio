@@ -4,7 +4,7 @@ import { rows, type Db } from './db';
 const country = z.string().regex(/^[A-Z]{2}$/);
 /** Every platform setting with its default. Staking is off until an owner turns it on per country. */
 export const settingsSchema = z.object({
-  commission_bps: z.number().int().min(0).max(5000).default(2000),
+  commission_bps: z.number().int().min(0).max(5000).default(1000),
   staking_enabled: z.boolean().default(false),
   staking_countries: z.array(country).default([]),
   blocked_countries: z.array(country).default([]),
@@ -18,6 +18,13 @@ export const settingsSchema = z.object({
   max_missed_turns: z.number().int().min(1).max(10).default(3),
   welcome_bonus: z.number().int().min(0).max(100000).default(0),
   payment_providers: z.array(z.enum(['paystack', 'flutterwave', 'sandbox'])).default([]),
+  /** Coins for finishing a game each day, in era 1. 0 turns daily rewards off. */
+  daily_reward: z.number().int().min(0).max(1000).default(20),
+  /** Coins the community earns by playing before the daily rate halves. */
+  era_size: z.number().int().min(1000).max(1_000_000_000).default(1_000_000),
+  teaser_enabled: z.boolean().default(true),
+  teaser_title: z.string().max(60).default('Next move: on-chain'),
+  teaser_text: z.string().max(240).default('Boardcoin is getting ready for life beyond the board. We are not showing our hand yet. Good players never do.'),
   announcement: z.string().max(200).default(''),
 });
 export type Settings = z.infer<typeof settingsSchema>;

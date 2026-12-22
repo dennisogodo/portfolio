@@ -1,9 +1,10 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
+import { BoardcoinCard } from '@/BoardcoinCard';
 import { GameArt } from '@/GameArt';
 import { useApp, useFetch } from '@/lib/live';
-import type { PlayerCard, RoomCard } from '@/lib/types';
+import type { Boardcoin, PlayerCard, RoomCard } from '@/lib/types';
 import { RoomTile } from '@/RoomTile';
 import { C } from '@/theme';
 import { Avatar, Button, Card, Coins, Empty, H, IconButton, Loading, Row, Screen, Section, T } from '@/ui';
@@ -14,7 +15,8 @@ export default function Home() {
   const rooms = useFetch<RoomCard[]>('/rooms?tab=live');
   const recent = useFetch<RoomCard[]>('/rooms/recent');
   const online = useFetch<PlayerCard[]>(me?.nearbyVisible ? '/nearby?radius=50' : null);
-  const reload = useCallback(() => { void refresh().catch(() => {}); void challenges.reload(); void rooms.reload(); void recent.reload(); void online.reload(); }, [refresh, challenges.reload, rooms.reload, recent.reload, online.reload]);
+  const coin = useFetch<Boardcoin>('/boardcoin');
+  const reload = useCallback(() => { void coin.reload(); void refresh().catch(() => {}); void challenges.reload(); void rooms.reload(); void recent.reload(); void online.reload(); }, [refresh, challenges.reload, rooms.reload, recent.reload, online.reload, coin.reload]);
   useFocusEffect(reload);
   if (!me) return <Screen><Loading /></Screen>;
   return (
@@ -29,8 +31,8 @@ export default function Home() {
       {me.currentRoom ? (
         <Card style={{ backgroundColor: C.gold }}><T bold color={C.ink} size={17}>{me.currentRoom.status === 'active' ? 'Your game is in progress' : 'Your boardroom is waiting'}</T><Button kind="green" title="Return to it" onPress={() => router.push(`/room/${me.currentRoom!.id}`)} /></Card>
       ) : (
-        <View style={{ backgroundColor: C.green, borderRadius: 20, padding: 18, gap: 14 }}>
-          <View><H size={24}>Quick play</H><T color="#C9D8CF">Pick a game and we find your opponent.</T></View>
+        <View style={{ backgroundColor: C.greenLift, borderRadius: 20, padding: 18, gap: 14 }}>
+          <View><H size={24}>Quick play</H><T color={C.onGreen}>Pick a game and we find your opponent.</T></View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -18 }} contentContainerStyle={{ gap: 12, paddingHorizontal: 18 }}>
             {games.map((g) => (
               <Pressable key={g.id} accessibilityRole="button" accessibilityLabel={`Quick play ${g.name}`} onPress={() => router.push(`/match?game=${g.id}`)} style={{ gap: 6, width: 92 }}>
@@ -40,6 +42,7 @@ export default function Home() {
           </ScrollView>
         </View>
       )}
+      {coin.data && <BoardcoinCard d={coin.data} />}
       <Row>
         <Button style={{ flex: 1 }} icon="plus" kind="quiet" title="Create a room" onPress={() => router.push('/create')} />
         <Button style={{ flex: 1 }} icon="pin" kind="quiet" title="Play nearby" onPress={() => router.push('/nearby')} />

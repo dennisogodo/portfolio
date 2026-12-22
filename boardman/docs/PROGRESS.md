@@ -1,6 +1,6 @@
 # Development progress
 
-Last updated 21 December 2026.
+Last updated 22 December 2026.
 
 ## Completed
 
@@ -13,6 +13,8 @@ Last updated 21 December 2026.
 | Boardrooms | Filters, open challenges, live rooms, spectators without hidden information |
 | Four-player rooms | Seats, invitations, ready state, countdown; never starts with an empty seat |
 | Wallet and shop | Balances, history, five packages priced by the admin, receipts, reconciliation |
+| Boardcoin | Daily play rewards, seven-day streaks, halving eras, ranks, live totals, editable teaser and news list |
+| Look and feel | Brighter palette; wooden boards, moving pieces, tumbling dice, sowing, dealing and confetti, all reduced when the device asks for less motion |
 | Accounts and social | Registration, verification, reset, profiles, avatars, friends, blocking, reports, room chat, notifications, achievements |
 | Admin | Users, rooms, reports, transactions, payments, packages, revenue, games, settings, audit log, four roles |
 | Delivery | Migrations, seed, Dockerfile, CI workflow, app-store build profiles, documentation |
@@ -41,7 +43,7 @@ Last updated 21 December 2026.
 ## Known problems
 
 - `npm audit` reports 17 advisories (5 moderate, 12 high), in the Expo build tools. The server's own production packages report none. The offered fix downgrades Expo, so wait for upstream updates.
-- On a small phone, Monopoly spaces show prices, not names; tap a space to read it.
+- On a small phone, names on the Monopoly board are tiny; tap a space to read its title deed.
 - The original brief ended mid-sentence ("challenge one another and participate"). Anything after that has not been considered.
 
 ## Needs from you
@@ -60,7 +62,7 @@ Legal advice, payment-provider approval, trademark decision, domain, hosting, SM
 | Check | Result |
 |---|---|
 | Engine tests | 42 of 42 pass |
-| Server tests | 34 of 34 pass |
+| Server tests | 40 of 40 pass |
 | Type checks | Clean |
 | GitHub CI (type checks, tests, server and web builds) | Passes |
 | Browser run through the app | Passes |

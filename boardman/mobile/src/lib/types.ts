@@ -24,3 +24,10 @@ export interface Room {
   players: { seat: number; userId: string; username: string; avatarVersion: number; rating: number; ready: boolean; online: boolean }[];
   invitations: { userId: string; username: string; status: string }[]; messages: { id: number; userId: string; username: string; body: string; at: string }[]; session: Session | null;
 }
+export interface Boardcoin {
+  today: number | null; streak: number; next: number; resetsIn: number; week: number[];
+  era: { number: number; base: number; next: number; earned: number; size: number };
+  pulse: { held: number; earnedToday: number; playersToday: number; gamesToday: number };
+  rank: { name: string; earned: number; from: number; next: string | null; at: number | null };
+  teaser: { title: string; text: string; listed: boolean } | null;
+}

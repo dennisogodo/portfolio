@@ -8,7 +8,8 @@ Staking and coin sales are off until an owner turns them on. Keep them off until
 2. **Payment provider approval in writing.** Paystack's help pages say it does not support activities with an entry fee and a prize, including games of skill, without prior approval and proof that they are legal ([1](https://support.paystack.com/en/articles/2127042), [2](https://support.paystack.com/hc/en-us/articles/14382802457500-High-Risk-Business-Review-in-Ghana), [3](https://support.paystack.com/en/articles/5949186)). Ask Flutterwave the same question.
 3. **App stores.** Check Apple's and Google's current rules on simulated gambling, contests and digital goods. Coins sold inside the phone apps may have to use Apple's and Google's own payments, which are **not** built.
 4. **Names.** Scrabble and Monopoly are trademarks. Get a licence or change the names shown to players (admin, **Games**).
-5. **Identity checks.** No provider is connected. An administrator marks accounts as verified by hand.
+5. **Digital-asset advertising.** The Boardcoin teaser mentions a blockchain future. Some regulators want to approve such advertising first (Nigeria's SEC has [published rules](https://sec.gov.ng/wp-content/uploads/2024/12/B-Amendments-to-the-Rules-on-Digital-Assets.pdf) on this), and Google Play forbids [promoting potential earnings](https://android-developers.googleblog.com/2023/07/new-blockchain-based-content-opportunities-google-play.html) from play. Get advice, or turn the teaser off in the admin settings before launch. Never state a price, a date or a promise to convert.
+6. **Identity checks.** No provider is connected. An administrator marks accounts as verified by hand.
 
 ## Server and web app
 

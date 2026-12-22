@@ -10,25 +10,25 @@ afterAll(teardown);
 afterEach(async () => { const b = await books(); if (!b.ok) throw new Error(JSON.stringify(b)); });
 
 describe('staked challenges', () => {
-  it('pays 1,600 from a 2,000 pool and records 400 commission', async () => {
+  it('pays 1,800 from a 2,000 pool and records 200 commission', async () => {
     const [a, b] = [await user(), await user()];
     const id = await startRoom([a, b], { stake: 1000 });
     expect(await balance(a)).toEqual([4000, 1000]);
     const v = await view(a, id);
-    expect([v.pool, v.prize]).toEqual([2000, 1600]);
+    expect([v.pool, v.prize]).toEqual([2000, 1800]);
     const { winner, loser } = await foolsMate([a, b], id);
-    expect(await balance(winner)).toEqual([5600, 0]);
+    expect(await balance(winner)).toEqual([5800, 0]);
     expect(await balance(loser)).toEqual([4000, 0]);
-    expect(await one(pool, 'select pool, amount from platform_commissions where room_id = $1', [id])).toEqual({ pool: 2000, amount: 400 });
+    expect(await one(pool, 'select pool, amount from platform_commissions where room_id = $1', [id])).toEqual({ pool: 2000, amount: 200 });
     const tx = await ok(winner, 'GET', '/wallet/transactions');
-    expect(tx[0]).toMatchObject({ kind: 'winnings', available: 1600, commission: 400 });
+    expect(tx[0]).toMatchObject({ kind: 'winnings', available: 1800, commission: 200 });
   });
   it('keeps the commission agreed when the challenge was created', async () => {
     const [a, b] = [await user(), await user()];
     const { id } = await ok(a, 'POST', '/rooms', { game: 'chess', visibility: 'public', seats: 2, stake: 1000 });
     await saveSettings(pool, { commission_bps: 5000 });
-    expect((await view(b, id)).prize).toBe(1600);
-    await saveSettings(pool, { commission_bps: 2000 });
+    expect((await view(b, id)).prize).toBe(1800);
+    await saveSettings(pool, { commission_bps: 1000 });
     await ok(a, 'POST', `/rooms/${id}/leave`, {});
     expect(await balance(a)).toEqual([5000, 0]);
   });
@@ -89,7 +89,7 @@ describe('staked challenges', () => {
     expect((await view(a, id)).status).toBe('active');
     await pool.query(`update game_players set disconnected_at = now() - interval '61 seconds' where user_id = $1 and disconnected_at is not null`, [b.id]);
     await quietSweep();
-    expect(await balance(a)).toEqual([5600, 0]);
+    expect(await balance(a)).toEqual([5800, 0]);
   });
   it('does not punish players for a server outage', async () => {
     const [a, b] = [await user(), await user()];
@@ -99,7 +99,7 @@ describe('staked challenges', () => {
     await quietSweep();
     expect((await view(a, id)).session.version).toBe(0);
     await ok(a, 'POST', `/rooms/${id}/resign`, {});
-    expect(await balance(b)).toEqual([5600, 0]);
+    expect(await balance(b)).toEqual([5800, 0]);
   });
   it('plays on for absent turns, then forfeits after three', async () => {
     const [a, b, c] = [await user(), await user(), await user()];
@@ -111,8 +111,8 @@ describe('staked challenges', () => {
     const v = await view(a, id);
     expect(v.status).toBe('finished');
     expect(v.session.result.winners).toHaveLength(1);
-    // 300 pool, 20% commission.
-    expect((await balance(([a, b, c]).find((u) => u.id === v.session.result.winners[0])!))[0]).toBe(5000 - 100 + 240);
+    // 300 pool, 10% commission.
+    expect((await balance(([a, b, c]).find((u) => u.id === v.session.result.winners[0])!))[0]).toBe(5000 - 100 + 270);
   });
   it('enforces country, age, identity, email, limits and the master switch', async () => {
     const body = { game: 'chess', visibility: 'public', seats: 2, stake: 1000 };
@@ -128,7 +128,7 @@ describe('staked challenges', () => {
     await saveSettings(pool, { staking_enabled: true });
   });
   it('splits shared wins and leaves odd coins with the platform', () => {
-    expect(splitPool(2000, 2000, 1)).toEqual({ share: 1600, commission: 400 });
+    expect(splitPool(2000, 1000, 1)).toEqual({ share: 1800, commission: 200 });
     expect(splitPool(303, 2000, 2)).toEqual({ share: 121, commission: 61 });
   });
   it('keeps the ledger append-only', async () => {

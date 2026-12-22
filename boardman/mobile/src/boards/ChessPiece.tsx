@@ -1,4 +1,5 @@
-import { Circle, G, Path } from 'react-native-svg';
+import { useUid } from '@/fx';
+import { Circle, Defs, Ellipse, G, LinearGradient, Path, Stop } from 'react-native-svg';
 
 const BASE = 'M10 38h25v-3.5c0-1.5-1.5-2.5-3-2.5H13c-1.5 0-3 1-3 2.5z';
 const BODY: Record<string, string> = {
@@ -13,14 +14,17 @@ const DOTS: Record<string, [number, number][]> = { q: [[8.5, 12.5], [17, 8.5], [
 
 /** Drawn on a 45 x 45 grid. `code` is colour then piece, e.g. "wn". */
 export function Piece({ code }: { code: string }) {
+  const uid = `piece${useUid()}`;
   const white = code[0] === 'w', k = code[1];
-  const fill = white ? '#FBF7EC' : '#26302A', line = white ? '#2A332D' : '#0D120F';
+  const fill = `url(#${uid})`, line = white ? '#5A3A17' : '#0A0605';
   return (
     <G>
+      <Defs><LinearGradient id={uid} x1="0" y1="0" x2="1" y2="0.25">{(white ? ['#FFFFFF', '#FFF1D2', '#D9B77E'] : ['#7A6A60', '#33261F', '#0F0A08']).map((c, i) => <Stop key={i} offset={i / 2} stopColor={c} />)}</LinearGradient></Defs>
+      <Ellipse cx={23.5} cy={38.500} rx={14} ry={3} fill="#000" opacity={0.32} />
       <Path d={BODY[k]} fill={fill} stroke={line} strokeWidth={1.5} strokeLinejoin="round" />
       {DOTS[k].map(([x, y]) => <Circle key={x} cx={x} cy={y} r={2.2} fill={fill} stroke={line} strokeWidth={1.3} />)}
-      {k === 'n' && <Circle cx={18.5} cy={14.5} r={1.2} fill={line === '#0D120F' ? '#E9E4D6' : line} />}
-      {!white && k !== 'n' && <Path d="M14 35h17" stroke="#8FA097" strokeWidth={1.1} />}
+      {k === 'n' && <Circle cx={18.5} cy={14.5} r={1.2} fill={white ? line : '#FFE9C2'} />}
+      {!white && k !== 'n' && <Path d="M14 35h17" stroke="#C9A06B" strokeWidth={1.1} />}
     </G>
   );
 }

@@ -48,7 +48,7 @@ function Shell() {
         <Stack.Screen name="(tabs)" />
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="room/[id]" options={{ gestureEnabled: false }} />
-          {['create', 'match', 'nearby', 'friends', 'notifications', 'settings', 'market', 'payment', 'verify', 'player/[id]', 'join/[code]'].map((n) => <Stack.Screen key={n} name={n} />)}
+          {['create', 'match', 'nearby', 'friends', 'notifications', 'settings', 'market', 'boardcoin', 'payment', 'verify', 'player/[id]', 'join/[code]'].map((n) => <Stack.Screen key={n} name={n} />)}
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="welcome" /><Stack.Screen name="login" /><Stack.Screen name="register" /><Stack.Screen name="forgot" />

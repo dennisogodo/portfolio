@@ -30,9 +30,18 @@
 - Ledger rows cannot be edited or deleted: a database trigger refuses.
 - Creating or joining a staked room moves the stake from *available* to *in play*. The game cannot start until every seat's stake is locked.
 - Commission is copied onto the challenge when it is created, so changing the setting never affects a room that is already open.
-- With 1,000 staked by each of two players at 20%, the pool is 2,000, commission is 400 and the winner receives 1,600. If a commission or a split between tied winners does not divide evenly, the remainder stays with the platform and is recorded.
+- With 1,000 staked by each of two players at 10%, the pool is 2,000, commission is 200 and the winner receives 1,800. If a commission or a split between tied winners does not divide evenly, the remainder stays with the platform and is recorded.
 - `reconcile` compares each wallet with the sum of its ledger rows.
 - A purchase is credited only after the server asks the provider directly and the status, amount and currency match. Webhooks are authenticated, and a webhook body alone never credits anything. A job re-checks payments whose webhook never arrived.
+
+## Daily play rewards
+
+- A player with a confirmed email who finishes a game of at least six moves, without leaving it, earns Boardcoins once per UTC day. The database allows one reward per player per day, so simultaneous games cannot pay twice.
+- Day 1 pays the base rate (20) and it climbs evenly to double on day 7. Missing a day restarts the streak.
+- The base rate halves each time players have together earned one era of coins (1,000,000). This is a real schedule computed from the ledger, not a display.
+- Ranks, from Pawn to King, count only coins earned this way. Bought coins and winnings do not move them, so the app never rewards spending.
+- The numbers on the Boardcoin screen come from the ledger. No price or valuation is shown, because none exists.
+- Administrators can edit or switch off the teaser. The statement below it, that Boardcoins have no cash value and nothing is promised, is fixed in the app.
 
 ## Policies
 

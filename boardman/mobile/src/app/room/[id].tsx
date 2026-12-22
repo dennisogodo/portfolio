@@ -5,6 +5,7 @@ import { Platform, Pressable, Share, useWindowDimensions, View } from 'react-nat
 import { BOARDS, scoreLabel, seatColor } from '@/boards';
 import { GameArt } from '@/GameArt';
 import { APP_URL, get, send } from '@/lib/api';
+import { Confetti } from '@/fx';
 import { buzz, play, prefs, setPref } from '@/lib/feedback';
 import { useApp, useRoom } from '@/lib/live';
 import type { PlayerCard, Room, Session } from '@/lib/types';
@@ -29,8 +30,8 @@ function Prize({ room }: { room: Room }) {
   if (!room.stake) return null;
   return (
     <Card style={{ backgroundColor: C.green }}>
-      <Row style={{ justifyContent: 'space-between' }}><View><T size={13} color="#C9D8CF">Each player stakes</T><Coins n={room.stake} size={18} color={C.text} /></View><View style={{ alignItems: 'flex-end' }}><T size={13} color="#C9D8CF">Winner receives</T><Coins n={room.prize} size={24} /></View></Row>
-      <T size={13} color="#C9D8CF">Prize pool {coins(room.pool)}, less {room.commissionBps / 100}% Boardman commission ({coins(room.pool - room.prize)}). A draw returns every stake.</T>
+      <Row style={{ justifyContent: 'space-between' }}><View><T size={13} color={C.onGreen}>Each player stakes</T><Coins n={room.stake} size={18} color={C.text} /></View><View style={{ alignItems: 'flex-end' }}><T size={13} color={C.onGreen}>Winner receives</T><Coins n={room.prize} size={24} /></View></Row>
+      <T size={13} color={C.onGreen}>Prize pool {coins(room.pool)}, less {room.commissionBps / 100}% Boardman commission ({coins(room.pool - room.prize)}). A draw returns every stake.</T>
     </Card>
   );
 }
@@ -137,7 +138,7 @@ function Table({ room, me, skew, reload }: { room: Room; me: string; skew: numbe
     const was = seen.current;
     if (over && !was.over) { const won = s.result?.winners.includes(me); play(won ? 'win' : 'end'); buzz(won ? 'win' : 'turn'); }
     else if (myTurn && !was.turn) { play('turn'); buzz('turn'); }
-    else if (s.version !== was.version) play((room.game === 'ludo' && s.view.phase === 'move') || (room.game === 'monopoly' && s.view.dice) ? 'dice' : 'move');
+    else if (s.version !== was.version) play((room.game === 'ludo' && (s.view.phase === 'move' || s.view.last?.note === 'No move available')) || (room.game === 'monopoly' && s.view.dice) ? 'dice' : 'move');
     seen.current = { version: s.version, turn: myTurn, over };
   }, [s.version, myTurn, over]);
 
@@ -167,7 +168,7 @@ function Table({ room, me, skew, reload }: { room: Room; me: string; skew: numbe
       <IconButton icon="chat" label="Chat" onPress={() => setSheet('chat')} /><IconButton icon="gear" label="Game settings" onPress={() => setSheet('menu')} /></>}>
       <View style={{ paddingHorizontal: 12, gap: 12, paddingBottom: 20 }}>
         {!connected && !over && <Card style={{ backgroundColor: '#5A2523', paddingVertical: 8 }}><T bold center size={14}>Reconnecting. Your place is held for about a minute.</T></Card>}
-        {room.stake > 0 && <Row style={{ justifyContent: 'space-between', backgroundColor: C.green, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 8 }}><Row gap={6}><T size={14} color="#C9D8CF">Pool</T><Coins n={room.pool} color={C.text} /></Row><Row gap={6}><T size={14} color="#C9D8CF">Winner gets</T><Coins n={room.prize} /></Row></Row>}
+        {room.stake > 0 && <Row style={{ justifyContent: 'space-between', backgroundColor: C.green, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 8 }}><Row gap={6}><T size={14} color={C.onGreen}>Pool</T><Coins n={room.pool} color={C.text} /></Row><Row gap={6}><T size={14} color={C.onGreen}>Winner gets</T><Coins n={room.prize} /></Row></Row>}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {s.players.map((p, i) => {
             const active = !over && s.actors.includes(i), t = remaining(i);
@@ -226,11 +227,12 @@ function Result({ open, onClose, room, me, names }: { open: boolean; onClose: ()
   const won = r?.winners.includes(me), played = s.seat !== null;
   const winners = r?.winners.map((w) => names[s.players.findIndex((p) => p.userId === w)]) ?? [];
   const title = !r ? 'Game cancelled' : r.draw ? 'A draw' : won ? 'You won' : `${winners.join(' and ')} won`;
+  const screen = useWindowDimensions();
   const share = r && !r.draw && r.winners.length ? Math.floor(room.prize / r.winners.length) : 0;
   return (
-    <Sheet open={open} onClose={onClose} title={title}>
+    <Sheet open={open} onClose={onClose} title={title} over={won && !r?.draw && <Confetti width={screen.width} height={screen.height} />}>
       <T size={16}>{r?.reason ?? room.closeReason}</T>
-      {room.stake > 0 && <Card style={{ backgroundColor: C.green }}>{!r || r.draw ? <T bold>Every stake was returned in full.</T> : won ? <><T color="#C9D8CF">Added to your wallet</T><Coins n={share} size={30} /></> : <Row style={{ justifyContent: 'space-between' }}><T color="#C9D8CF">Prize</T><Coins n={share} size={20} /></Row>}</Card>}
+      {room.stake > 0 && <Card style={{ backgroundColor: C.green }}>{!r || r.draw ? <T bold>Every stake was returned in full.</T> : won ? <><T color={C.onGreen}>Added to your wallet</T><Coins n={share} size={30} /></> : <Row style={{ justifyContent: 'space-between' }}><T color={C.onGreen}>Prize</T><Coins n={share} size={20} /></Row>}</Card>}
       {r && <Card style={{ gap: 6 }}>{s.players.map((p, i) => <Row key={i} style={{ justifyContent: 'space-between' }}><Row gap={8}><View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: seatColor(room.game, s.view, i) }} /><T bold={r.winners.includes(p.userId)}>{names[i]}</T></Row><T muted>{scoreLabel(room.game, r.scores[i])}</T></Row>)}</Card>}
       {played && r && <Button title={room.rematchRoom ? 'Join the rematch' : 'Rematch'} onPress={async () => { try { const n = await send(`/rooms/${room.id}/rematch`); router.replace(`/room/${n.id}`); } catch (e) { toast((e as Error).message); } }} />}
       <Button kind="quiet" title="View the board" onPress={onClose} />

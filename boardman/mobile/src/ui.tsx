@@ -129,7 +129,7 @@ export const Empty = ({ title, text, action, onAction }: { title: string; text?:
 export const Loading = ({ error, onRetry }: { error?: string | null; onRetry?: () => void }) =>
   error ? <Empty title={error} action={onRetry && 'Try again'} onAction={onRetry} /> : <ActivityIndicator color={C.gold} style={{ padding: 30 }} />;
 
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+export function Sheet({ open, onClose, title, children, over }: { open: boolean; onClose: () => void; title: string; children: ReactNode; over?: ReactNode }) {
   const inset = useSafeAreaInsets();
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
@@ -138,6 +138,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
         <Row style={{ paddingLeft: 20, paddingRight: 8, paddingTop: 10 }}><H size={21} style={{ flex: 1 }}>{title}</H><IconButton icon="close" label="Close" onPress={onClose} /></Row>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: 10, gap: 14, paddingBottom: inset.bottom + 20 }}>{children}</ScrollView>
       </View>
+      {over}
     </Modal>
   );
 }

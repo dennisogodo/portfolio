@@ -1,13 +1,14 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { BoardcoinArt } from '@/fx';
 import { get } from '@/lib/api';
 import { money, when } from '@/lib/format';
 import { useApp, useFetch } from '@/lib/live';
 import { C, coins, F } from '@/theme';
 import { Button, Card, Choice, Coins, Empty, H, Loading, Row, Screen, Section, T } from '@/ui';
 
-const KIND: Record<string, string> = { purchase: 'Purchase', bonus: 'Bonus', stake_lock: 'Stake reserved', stake_refund: 'Stake returned', stake_loss: 'Reserved stake used', winnings: 'Winnings', adjustment: 'Adjustment', purchase_reversal: 'Purchase reversed' };
+const KIND: Record<string, string> = { purchase: 'Purchase', bonus: 'Bonus', play_reward: 'Proof of Play', stake_lock: 'Stake reserved', stake_refund: 'Stake returned', stake_loss: 'Reserved stake used', winnings: 'Winnings', adjustment: 'Adjustment', purchase_reversal: 'Purchase reversed' };
 interface Tx { id: number; kind: string; available: number; locked: number; balance: number; commission: number | null; note: string; room: string | null; at: string }
 
 export default function Wallet() {
@@ -26,9 +27,9 @@ export default function Wallet() {
     <Screen title="Wallet" onRefresh={() => { reload(); void refresh(); }} busy={w.busy}>
       {!d ? <Loading error={w.error} onRetry={reload} /> : <>
         <View style={{ backgroundColor: C.green, borderRadius: 20, padding: 20, gap: 16 }}>
-          <View><T color="#C9D8CF">Available Boardcoins</T><H size={42} style={{ color: C.gold, fontFamily: F.bold }}>{coins(d.available)}</H></View>
-          <Row style={{ justifyContent: 'space-between' }}>{([['Total', d.available + d.locked], ['In play', d.locked], ['Won so far', d.winnings]] as const).map(([l, n]) => <View key={l}><T size={13} color="#C9D8CF">{l}</T><T bold size={17}>{coins(n)}</T></View>)}</Row>
-          <Button title="Get Boardcoins" onPress={() => router.push('/market')} />
+          <Row><View style={{ flex: 1 }}><T color={C.onGreen}>Available Boardcoins</T><H size={42} style={{ color: C.gold, fontFamily: F.bold }}>{coins(d.available)}</H></View><BoardcoinArt size={76} /></Row>
+          <Row style={{ justifyContent: 'space-between' }}>{([['Total', d.available + d.locked], ['In play', d.locked], ['Won so far', d.winnings]] as const).map(([l, n]) => <View key={l}><T size={13} color={C.onGreen}>{l}</T><T bold size={17}>{coins(n)}</T></View>)}</Row>
+          <Row><Button style={{ flex: 1 }} title="Earn" onPress={() => router.push('/boardcoin')} /><Button style={{ flex: 1 }} kind="green" title="Buy" onPress={() => router.push('/market')} /></Row>
         </View>
         {d.lockedStakes.length > 0 && <Section title="Stakes in play">{d.lockedStakes.map((s) => <Card key={s.id} onPress={() => router.push(`/room/${s.id}`)} label={`${s.gameName} stake`}><Row style={{ justifyContent: 'space-between' }}><View><T bold>{s.gameName}</T><T muted size={13}>{s.status === 'active' ? 'Game in progress' : 'Waiting to start'}</T></View><Coins n={s.amount} /></Row></Card>)}</Section>}
       </>}

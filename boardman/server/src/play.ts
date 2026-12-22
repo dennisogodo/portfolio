@@ -5,6 +5,7 @@ import wordListPath from 'word-list';
 import { audit, emit, notifyUser, one, rows, type Tx } from './db';
 import { ApiError, bad, conflict, forbidden, notFound } from './errors';
 import { getSettings } from './settings';
+import { rewardPlay } from './rewards';
 import { refundAll, settleChallenge } from './wallet';
 
 let words: Set<string> | undefined;
@@ -196,6 +197,7 @@ async function finish(c: Tx, room: any, session: Session, players: Player[], eng
     const title = r.draw ? 'Game drawn' : won ? 'You won!' : 'Game over';
     const body = paid && !paid.draw && won ? `${paid.share} Boardcoins added to your wallet` : paid?.draw ? 'Your stake was returned' : r.reason;
     await notifyUser(c, me.user_id, 'result', title, body, { room: room.id });
+    if (!players.find((p) => p.user_id === me.user_id)!.eliminated) await rewardPlay(c, me.user_id, room.id, session.version);
   }
   if (paid && !paid.draw) await flagSuspicious(c, room, session, players, winners);
 }

@@ -19,7 +19,7 @@ export async function setup() {
   await pool.query('drop schema public cascade; create schema public');
   await migrate(fileURLToPath(new URL('../migrations', import.meta.url)));
   app = await buildApp({ rateLimit: false });
-  await saveSettings(pool, { staking_enabled: true, staking_countries: ['NG'], purchases_enabled: true, payment_providers: ['paystack', 'flutterwave'] });
+  await saveSettings(pool, { staking_enabled: true, staking_countries: ['NG'], purchases_enabled: true, payment_providers: ['paystack', 'flutterwave'], daily_reward: 0 });
 }
 export async function teardown() { await app.close(); await pool.end(); }
 

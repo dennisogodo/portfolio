@@ -3,7 +3,7 @@ import { conflict } from './errors';
 
 export interface Entry {
   userId: string;
-  kind: 'purchase' | 'bonus' | 'stake_lock' | 'stake_refund' | 'stake_loss' | 'winnings' | 'adjustment' | 'purchase_reversal';
+  kind: 'purchase' | 'bonus' | 'play_reward' | 'stake_lock' | 'stake_refund' | 'stake_loss' | 'winnings' | 'adjustment' | 'purchase_reversal';
   available: number;
   locked: number;
   /** The same key can only ever be posted once. */
@@ -117,7 +117,7 @@ export async function reconcile(db: Db) {
     db,
     `select (select coalesce(sum(available + locked),0) from wallets)::bigint as held,
             (select coalesce(sum(amount),0) from platform_commissions)::bigint as commission,
-            (select coalesce(sum(available_delta),0) from wallet_transactions where kind in ('purchase','bonus','adjustment','purchase_reversal'))::bigint as issued`,
+            (select coalesce(sum(available_delta),0) from wallet_transactions where kind in ('purchase','bonus','play_reward','adjustment','purchase_reversal'))::bigint as issued`,
   );
   const unpaid = await rows(
     db,

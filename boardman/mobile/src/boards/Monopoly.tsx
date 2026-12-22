@@ -1,31 +1,19 @@
-import { groupProps, SPACES, spacePrice, type Group, type Space } from '@boardman/engine';
-import { useEffect, useState } from 'react';
+import { groupProps, SPACES, spacePrice } from '@boardman/engine';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
-import { C, coins, SEAT } from '@/theme';
-import { Button, Card, Choice, Field, Row, Sheet, T } from '@/ui';
-import { Die } from './Ludo';
+import { Dice, Drop, Walker, Wood } from '@/fx';
+import { C, coins, F, SEAT } from '@/theme';
+import { Button, Card, Choice, Field, H, Row, Sheet, T } from '@/ui';
+import { BoardArt, BoardState, box, HUE, K, Piece, PIECE_NAMES, SIZE } from './MonopolyArt';
 import type { BoardProps } from './types';
 
-const HUE: Record<Group, string> = { brown: '#8B5A3C', sky: '#8CC4DE', pink: '#C65B8E', orange: '#E08A3A', red: '#C8473F', yellow: '#E5C547', green: '#2F8F5B', navy: '#2F4E8C' };
-const PAPER = '#DCE9DC';
-// Board geometry in units: corners are 1.6, the nine spaces between them 1.0.
-const K = 1.6, SIZE = 2 * K + 9;
-function box(i: number): { x: number; y: number; w: number; h: number; side: number } {
-  const side = Math.floor(i / 10), k = i % 10;
-  const along = k === 0 ? 0 : K + (k - 1);
-  const len = k === 0 ? K : 1;
-  if (side === 0) return { x: SIZE - along - len, y: SIZE - K, w: len, h: K, side };
-  if (side === 1) return { x: 0, y: SIZE - along - len, w: K, h: len, side };
-  if (side === 2) return { x: along, y: 0, w: len, h: K, side };
-  return { x: SIZE - K, y: along, w: K, h: len, side };
-}
-const MARK: Partial<Record<Space['kind'], string>> = { go: 'START', jail: 'JAIL', parking: 'REST', gotojail: 'GO TO JAIL', fortune: '?', community: 'C', tax: 'TAX', station: 'STN', utility: 'UTIL' };
-
-export function MonopolyBoard({ view, seat, myTurn, width, names, send }: BoardProps) {
+export function MonopolyBoard({ view, session, seat, myTurn, width, names, send }: BoardProps) {
   const [open, setOpen] = useState<number | null>(null);
   const [trading, setTrading] = useState(false);
-  const u = width / SIZE;
+  const rim = 7, inner = width - rim * 2, u = inner / SIZE, w = u * 1.12;
+  // The dice tumble on the update that leaves the roll phase.
+  const was = useRef({ phase: view.phase, version: session.version }), roll = useRef(0);
+  if (was.current.version !== session.version) { if (was.current.phase === 'roll' && view.dice) roll.current = session.version; was.current = { phase: view.phase, version: session.version }; }
   const here = view.pos[view.turn];
   const text = (t: string) => t.replace(/\{(\d)\}/g, (_, i) => names[Number(i)]);
   const debt = view.debts[0], myDebt = myTurn && debt?.seat === seat;
@@ -33,44 +21,33 @@ export function MonopolyBoard({ view, seat, myTurn, width, names, send }: BoardP
   const act = (type: string, extra: object = {}) => send({ type, ...extra });
   return (
     <View style={{ gap: 14 }}>
-      <View style={{ width, height: width, borderRadius: 8, overflow: 'hidden' }}>
-        <Svg width={width} height={width} viewBox={`0 0 ${SIZE} ${SIZE}`}>
-          <Rect width={SIZE} height={SIZE} fill={PAPER} />
-          {SPACES.map((sp, i) => {
-            const b = box(i), d = view.deeds[i];
-            const strip = b.side === 0 ? { x: b.x, y: b.y, w: b.w, h: 0.32 } : b.side === 1 ? { x: b.x + b.w - 0.32, y: b.y, w: 0.32, h: b.h } : b.side === 2 ? { x: b.x, y: b.y + b.h - 0.32, w: b.w, h: 0.32 } : { x: b.x, y: b.y, w: 0.32, h: b.h };
-            const cx = b.x + b.w / 2, cy = b.y + b.h / 2, corner = i % 10 === 0;
-            const owned = b.side === 0 ? { x: b.x, y: SIZE - 0.2, w: b.w, h: 0.2 } : b.side === 1 ? { x: 0, y: b.y, w: 0.2, h: b.h } : b.side === 2 ? { x: b.x, y: 0, w: b.w, h: 0.2 } : { x: SIZE - 0.2, y: b.y, w: 0.2, h: b.h };
-            return (
-              <G key={i}>
-                <Rect x={b.x} y={b.y} width={b.w} height={b.h} fill={i === here ? '#FFF6D6' : C.ivory} stroke="#66756B" strokeWidth={0.03} />
-                {sp.kind === 'street' && <Rect x={strip.x} y={strip.y} width={strip.w} height={strip.h} fill={HUE[sp.group]} stroke="#66756B" strokeWidth={0.03} />}
-                {d && <Rect x={owned.x} y={owned.y} width={owned.w} height={owned.h} fill={SEAT[d.owner]} opacity={d.mortgaged ? 0.35 : 1} />}
-                {d?.houses > 0 && Array.from({ length: d.houses === 5 ? 1 : d.houses }, (_, k) => <Rect key={k} x={strip.x + (strip.w > strip.h ? 0.06 + k * 0.23 : 0.06)} y={strip.y + (strip.w > strip.h ? 0.06 : 0.06 + k * 0.23)} width={d.houses === 5 ? 0.42 : 0.18} height={0.2} fill={d.houses === 5 ? '#7E1F1A' : '#0F4A2B'} stroke="#fff" strokeWidth={0.03} />)}
-                {MARK[sp.kind] && <SvgText x={cx} y={cy + (corner ? 0.1 : 0.12)} fontSize={sp.kind === 'gotojail' ? 0.24 : corner ? 0.36 : MARK[sp.kind]!.length === 1 ? 0.6 : 0.34} fontWeight="700" textAnchor="middle" fill="#2B4237">{MARK[sp.kind]}</SvgText>}
-                {sp.kind === 'street' && !d && <SvgText x={cx + (b.side === 1 ? -0.16 : b.side === 3 ? 0.16 : 0)} y={cy + (b.side === 0 ? 0.24 : b.side === 2 ? -0.02 : 0.1)} fontSize={0.34} textAnchor="middle" fill="#2B4237">{sp.price}</SvgText>}
-              </G>
-            );
-          })}
+      <View key={width} style={{ width, height: width, borderRadius: 10, boxShadow: '0 10px 24px rgba(0,0,0,0.5)' }}>
+        <Wood w={width} h={width} tone="#5B3420" r={10} />
+        <View style={{ position: 'absolute', left: rim, top: rim, width: inner, height: inner }}>
+          <BoardArt size={inner} />
+          <BoardState size={inner} deeds={view.deeds} here={here} />
+          {SPACES.map((sp, i) => { const b = box(i); return <Pressable key={i} accessibilityRole="button" accessibilityLabel={`${sp.name}${view.deeds[i] ? `, owned by ${names[view.deeds[i].owner]}` : ''}`} onPress={() => setOpen(i)} style={{ position: 'absolute', left: b.x * u, top: b.y * u, width: b.w * u, height: b.h * u }} />; })}
+          <View pointerEvents="none" style={{ position: 'absolute', left: K * u, right: K * u, bottom: K * u + 6, alignItems: 'center', gap: 4 }}>
+            <Row gap={8} style={{ opacity: view.dice ? 1 : 0 }}>{(view.dice ?? [null, null]).map((n: number | null, i: number) => <Dice key={i} n={n} roll={roll.current} size={Math.min(44, u * 1.35)} />)}</Row>
+            <View style={{ backgroundColor: 'rgba(5,30,44,0.75)', borderRadius: 9, paddingHorizontal: 9 }}><T size={12} bold color="#fff">Round {view.round} of {view.maxRounds}</T></View>
+          </View>
           {view.pos.map((p: number, i: number) => {
             if (view.out[i]) return null;
-            const b = box(p), n = [0, 1, 2, 3].filter((k) => k < i && !view.out[k] && view.pos[k] === p).length;
-            const x = b.x + b.w / 2 + ((n % 2) - 0.5) * 0.44, y = b.y + b.h / 2 + ((n >> 1) - 0.5) * 0.44 + 0.2;
-            return <G key={i}><Circle cx={x} cy={y} r={0.29} fill={SEAT[i]} stroke={i === view.turn ? '#111' : '#fff'} strokeWidth={0.08} />{view.jail[i] >= 0 && <Path d={`M${x - 0.12} ${y - 0.2}v.4M${x + 0.12} ${y - 0.2}v.4`} stroke="#fff" strokeWidth={0.06} />}</G>;
+            const n = [0, 1, 2, 3].filter((k) => k < i && !view.out[k] && view.pos[k] === p).length;
+            const dx = ((n % 2) - 0.25) * u * 0.42, dy = ((n >> 1) - 0.25) * u * 0.42;
+            return (
+              <Walker key={i} at={p} wait={450} style={{ zIndex: i === view.turn ? 9 : 5 }} spot={(q) => { const b = box(q); return { x: (b.x + b.w / 2) * u - w / 2, y: (b.y + b.h / 2) * u - w * 0.62 }; }}
+                path={(from, to) => { const d = (to - from + 40) % 40; return d <= 12 ? Array.from({ length: d }, (_, k) => (from + k + 1) % 40) : [to]; }}>
+                <View pointerEvents="none" style={{ marginLeft: dx, marginTop: dy }}><Piece seat={i} w={w} jailed={view.jail[i] >= 0} /></View>
+              </Walker>
+            );
           })}
-        </Svg>
-        {SPACES.map((sp, i) => { const b = box(i); return <Pressable key={i} accessibilityRole="button" accessibilityLabel={`${sp.name}${view.deeds[i] ? `, owned by ${names[view.deeds[i].owner]}` : ''}`} onPress={() => setOpen(i)} style={{ position: 'absolute', left: b.x * u, top: b.y * u, width: b.w * u, height: b.h * u }} />; })}
-        <View style={{ position: 'absolute', left: K * u + 8, top: K * u + 8, right: K * u + 8, bottom: K * u + 8, gap: 6, justifyContent: 'space-between' }} pointerEvents="none">
-          <Row style={{ justifyContent: 'space-between' }}>
-            <T size={13} bold color="#2B4237">Round {view.round} of {view.maxRounds}</T>
-            <Row gap={5}>{(view.dice ?? [null, null]).map((n: number | null, i: number) => <Die key={i} n={n} size={Math.min(38, width * 0.09)} />)}</Row>
-          </Row>
-          <View style={{ gap: 3 }}>{view.log.slice(-5).map((l: string, i: number, a: string[]) => <T key={`${view.log.length}-${i}`} size={12.5} color={i === a.length - 1 ? C.ink : '#55665B'} bold={i === a.length - 1} lines={2}>{text(l)}</T>)}</View>
         </View>
       </View>
 
+      <Card style={{ gap: 2, paddingVertical: 10 }}>{view.log.length ? view.log.slice(-3).map((l: string, i: number, a: string[]) => <T key={`${view.log.length}-${i}`} size={14} muted={i < a.length - 1} bold={i === a.length - 1} lines={2}>{text(l)}</T>) : <T muted size={14}>Roll the dice to begin</T>}</Card>
       <Row gap={8} style={{ flexWrap: 'wrap' }}>
-        {names.map((n, i) => <Row key={i} gap={6} style={{ backgroundColor: C.surface, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, opacity: view.out[i] ? 0.4 : 1 }}><View style={{ width: 11, height: 11, borderRadius: 6, backgroundColor: SEAT[i] }} /><T size={13} lines={1} style={{ maxWidth: 90 }}>{n}</T><T size={14} bold>{view.out[i] ? 'Out' : coins(view.cash[i])}</T></Row>)}
+        {names.map((n, i) => <Row key={i} gap={7} style={{ backgroundColor: C.surface, borderRadius: 12, borderWidth: 1.5, borderColor: SEAT[i], paddingHorizontal: 9, paddingVertical: 5, opacity: view.out[i] ? 0.4 : 1 }}><View accessibilityLabel={PIECE_NAMES[i]}><Piece seat={i} w={26} /></View><T size={13} lines={1} style={{ maxWidth: 90 }}>{n}</T><T size={14} bold>{view.out[i] ? 'Out' : coins(view.cash[i])}</T></Row>)}
       </Row>
 
       {view.trade && <TradeCard trade={view.trade} names={names} mine={view.trade.to === seat} act={act} />}
@@ -79,7 +56,7 @@ export function MonopolyBoard({ view, seat, myTurn, width, names, send }: BoardP
       {view.auction && !debt && <Auction view={view} names={names} mine={myTurn} cash={seat === null ? 0 : view.cash[seat]} act={act} />}
       {free && view.phase === 'roll' && <Row><Button style={{ flex: 1 }} title={view.jail[seat!] >= 0 ? 'Roll for doubles' : 'Roll dice'} onPress={() => act('roll')} />
         {view.jail[seat!] >= 0 && <Button kind="quiet" title="Pay 50" disabled={view.cash[seat!] < 50} onPress={() => act('pay_jail')} />}{view.jail[seat!] >= 0 && view.jailCards[seat!].length > 0 && <Button kind="quiet" title="Use card" onPress={() => act('use_card')} />}</Row>}
-      {free && view.phase === 'buy' && <Card><T bold>{SPACES[here].name} is for sale</T><Row><Button style={{ flex: 1 }} title={`Buy for ${spacePrice(here)}`} disabled={view.cash[seat!] < spacePrice(here)} onPress={() => act('buy')} /><Button style={{ flex: 1 }} kind="quiet" title="Auction it" onPress={() => act('decline')} /></Row></Card>}
+      {free && view.phase === 'buy' && <Card><Drop key={here} from={24}><Title i={here} /></Drop><Row><Button style={{ flex: 1 }} title={`Buy for ${spacePrice(here)}`} disabled={view.cash[seat!] < spacePrice(here)} onPress={() => act('buy')} /><Button style={{ flex: 1 }} kind="quiet" title="Auction it" onPress={() => act('decline')} /></Row></Card>}
       {free && view.phase === 'act' && <Button title={view.again ? 'Doubles: roll again' : 'End turn'} onPress={() => act('end')} />}
       {free && view.phase !== 'buy' && <Button small kind="quiet" title="Offer a trade" disabled={view.tradesThisTurn >= 3} onPress={() => setTrading(true)} />}
       {seat !== null && <Holdings view={view} seat={seat} onOpen={setOpen} />}
@@ -91,6 +68,21 @@ export function MonopolyBoard({ view, seat, myTurn, width, names, send }: BoardP
 }
 type Act = (type: string, extra?: object) => Promise<boolean>;
 
+/** The title deed card, coloured like the space on the board. */
+const Title = ({ i }: { i: number }) => {
+  const sp = SPACES[i];
+  const line = (a: string, b: number) => <Row key={a} style={{ justifyContent: 'space-between' }}><T size={13} color="#3A4A41">{a}</T><T size={13} bold color={C.ink}>{coins(b)}</T></Row>;
+  return (
+    <View style={{ backgroundColor: '#FFFDF3', borderRadius: 12, padding: 7, alignSelf: 'center', width: '100%', maxWidth: 270, boxShadow: '0 6px 16px rgba(0,0,0,0.4)' }}>
+      <View style={{ borderWidth: 1.5, borderColor: '#24352C', borderRadius: 7, overflow: 'hidden' }}>
+        <View style={{ backgroundColor: sp.kind === 'street' ? HUE[sp.group] : '#2B3A67', paddingVertical: 8, borderBottomWidth: 1.5, borderColor: '#24352C' }}><T center size={11} bold color={sp.kind === 'street' && ['yellow', 'sky', 'orange'].includes(sp.group) ? C.ink : '#fff'}>TITLE DEED</T><H size={21} style={{ textAlign: 'center', color: sp.kind === 'street' && ['yellow', 'sky', 'orange'].includes(sp.group) ? C.ink : '#fff', fontFamily: F.bold }}>{sp.name}</H></View>
+        <View style={{ padding: 10, gap: 2 }}>
+          {sp.kind === 'street' ? <>{['Rent', 'With 1 house', 'With 2 houses', 'With 3 houses', 'With 4 houses', 'With a hotel'].map((l, k) => line(l, sp.rent[k]))}{line('Each building costs', sp.house)}</> : sp.kind === 'station' ? [25, 50, 100, 200].map((r, k) => line(k ? `Rent with ${k + 1} stations` : 'Rent', r)) : <T size={13} color="#3A4A41">Rent is 4 times the roll, or 10 times when both utilities have one owner.</T>}
+        </View>
+      </View>
+    </View>
+  );
+};
 const Swatch = ({ i }: { i: number }) => { const s = SPACES[i]; return <View style={{ width: 12, height: 20, borderRadius: 3, backgroundColor: s.kind === 'street' ? HUE[s.group] : '#8E9A92' }} />; };
 function Holdings({ view, seat, onOpen }: { view: any; seat: number; onOpen: (i: number) => void }) {
   const mine = Object.keys(view.deeds).map(Number).filter((i) => view.deeds[i].owner === seat);
@@ -101,12 +93,10 @@ function Deed({ i, view, names, act }: { i: number; view: any; names: string[]; 
   const sp = SPACES[i], d = view.deeds[i];
   const line = (a: string, b: string | number) => <Row key={a} style={{ justifyContent: 'space-between' }}><T muted>{a}</T><T bold>{typeof b === 'number' ? coins(b) : b}</T></Row>;
   return <>
-    {sp.kind === 'street' && <View style={{ height: 10, borderRadius: 5, backgroundColor: HUE[sp.group] }} />}
+    {'price' in sp && <Title i={i} />}
     {'price' in sp && line('Owner', d ? names[d.owner] : 'For sale')}
     {'price' in sp && line('Price', sp.price)}
-    {sp.kind === 'street' && <>{['Rent', '1 house', '2 houses', '3 houses', '4 houses', 'Hotel'].map((l, k) => line(l, sp.rent[k]))}{line('Each building costs', sp.house)}<T muted size={13}>Base rent doubles when one player owns all {groupProps(i).length} in the group.</T></>}
-    {sp.kind === 'station' && <T muted>Rent is 25, 50, 100 or 200 for one to four stations.</T>}
-    {sp.kind === 'utility' && <T muted>Rent is 4 times the roll, or 10 times when both utilities have one owner.</T>}
+    {sp.kind === 'street' && <T muted size={13}>Base rent doubles when one player owns all {groupProps(i).length} in the group.</T>}
     {sp.kind === 'tax' && line('Pay the bank', sp.amount)}
     {sp.kind === 'jail' && <T muted>Just visiting, unless you were sent here.</T>}
     {(sp.kind === 'fortune' || sp.kind === 'community') && <T muted>Draw a card.</T>}

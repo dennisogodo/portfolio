@@ -36,7 +36,7 @@ export default function Market() {
         {!me?.verified && <T color={C.gold}>Confirm your email before buying.</T>}
         <Button title={chosen ? `Pay ${money(chosen.priceMinor!, chosen.currency!)}` : 'Choose a package'} disabled={!chosen || !me?.verified} onPress={buy} />
       </>}
-      <Card><T bold>About Boardcoins</T><T muted size={14}>Boardcoins are used inside Boardman to enter games. They are not money, cannot be sent to other people and cannot be exchanged for cash.</T></Card>
+      <Card><T bold>About Boardcoins</T><T muted size={14}>Boardcoins are used inside Boardman to enter games. They are not money, cannot be sent to other people and cannot be exchanged for cash. Buy them to play, not as an investment.</T></Card>
     </Screen>
   );
 }

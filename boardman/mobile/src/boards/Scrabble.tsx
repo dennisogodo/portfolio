@@ -1,16 +1,17 @@
 import { PREMIUM, scorePlacement, TILE_VALUES, type Placement } from '@boardman/engine';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { Drop, Wood } from '@/fx';
 import { C, F } from '@/theme';
 import { Button, Row, Sheet, T } from '@/ui';
 import type { BoardProps } from './types';
 
-const TINT: Record<string, string> = { '3': '#B8483F', '2': '#D99A93', t: '#2F6F9A', d: '#93BFD6', '.': '#D8DCC9' };
+const TINT: Record<string, string> = { '3': '#E0352F', '2': '#FF9FA0', t: '#1C78D6', d: '#8AD2F7', '.': '#F3EBD3' };
 const TAG: Record<string, string> = { '3': 'TW', '2': 'DW', t: 'TL', d: 'DL', '.': '' };
 
 function Tile({ letter, size, blank, fresh, on }: { letter: string; size: number; blank?: boolean; fresh?: boolean; on?: boolean }) {
   return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.14, backgroundColor: on ? C.gold : fresh ? '#F6E3B4' : '#E9D3A4', borderWidth: fresh ? 1.5 : 1, borderColor: fresh ? C.goldDeep : '#B9975A', alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: size, height: size, borderRadius: size * 0.16, backgroundColor: on ? C.gold : fresh ? '#FFE7A6' : '#F2D49B', borderWidth: Math.max(1, size * 0.045), borderTopColor: '#FFF6DC', borderLeftColor: '#FFEFC8', borderRightColor: '#C08E45', borderBottomColor: '#A06E2B', boxShadow: `0 ${size * 0.05}px ${size * 0.1}px rgba(40,18,0,0.55)`, alignItems: 'center', justifyContent: 'center' }}>
       <Text style={{ fontFamily: F.bold, fontSize: size * 0.58, lineHeight: size * 0.78, color: blank ? '#8A2F2A' : C.ink }}>{letter === '_' ? '' : letter}</Text>
       {size > 21 && letter !== '_' && <Text style={{ position: 'absolute', right: size * 0.08, bottom: size * 0.02, fontFamily: F.bold, fontSize: size * 0.24, color: C.ink }}>{blank ? 0 : TILE_VALUES[letter]}</Text>}
     </View>
@@ -28,7 +29,7 @@ export function ScrabbleBoard({ view, seat, myTurn, width, names, send }: BoardP
   // Anything that changes the rack or board invalidates tiles laid out but not played.
   const key = rack.join('') + view.board.flat().join('');
   useEffect(() => { setOrder(rack.map((_, i) => i)); setPut([]); setSlot(null); setBlankAt(null); setSwap(null); }, [key]);
-  const cell = Math.floor((width - 14) / 15);
+  const cell = Math.floor((width - 34) / 15), board = cell * 15 + 14, frame = board + 20;
   const preview = useMemo(() => {
     if (!put.length) return null;
     try { const r = scorePlacement(view.board, put); return { ok: true, text: `${r.words.join(', ')} for ${r.points}` }; } catch (e) { return { ok: false, text: (e as Error).message }; }
@@ -44,7 +45,7 @@ export function ScrabbleBoard({ view, seat, myTurn, width, names, send }: BoardP
   const rackSize = Math.min(50, Math.floor((width - 36) / 7));
   return (
     <View style={{ gap: 12 }}>
-      <View style={{ alignSelf: 'center', backgroundColor: '#2C6A5B', padding: 0, borderRadius: 6, overflow: 'hidden', gap: 1 }}>
+      <View style={{ alignSelf: 'center', width: frame, height: frame, padding: 10, borderRadius: 12, boxShadow: '0 10px 24px rgba(0,0,0,0.5)' }}><Wood w={frame} h={frame} tone="#7A431F" r={12} /><View style={{ backgroundColor: '#B9A67C', gap: 1 }}>
         {(view.board as string[][]).map((row, r) => (
           <View key={r} style={{ flexDirection: 'row', gap: 1 }}>
             {row.map((ch, c) => {
@@ -53,20 +54,20 @@ export function ScrabbleBoard({ view, seat, myTurn, width, names, send }: BoardP
               return (
                 <Pressable key={c} testID={`cell-${r}-${c}`} onPress={() => tap(r, c)} disabled={seat === null} accessibilityLabel={`Row ${r + 1}, column ${c + 1}${ch ? `, ${ch.toUpperCase()}` : mine ? `, ${mine.letter}, not yet played` : TAG[p] ? `, ${TAG[p]}` : ''}`}
                   style={{ width: cell, height: cell, backgroundColor: TINT[p], alignItems: 'center', justifyContent: 'center' }}>
-                  {ch ? <Tile letter={ch.toUpperCase()} blank={ch !== ch.toUpperCase()} size={cell} fresh={recent} /> : mine ? <Tile letter={mine.letter} blank={mine.blank} size={cell} on />
+                  {ch ? (recent ? <Drop from={-26} delay={(r + c) % 6 * 50}><Tile letter={ch.toUpperCase()} blank={ch !== ch.toUpperCase()} size={cell} fresh /></Drop> : <Tile letter={ch.toUpperCase()} blank={ch !== ch.toUpperCase()} size={cell} />) : mine ? <Tile letter={mine.letter} blank={mine.blank} size={cell} on />
                     : <Text style={{ fontFamily: F.bold, fontSize: cell * 0.36, color: p === '3' || p === 't' ? '#fff' : '#33413A' }}>{r === 7 && c === 7 ? '★' : TAG[p]}</Text>}
                 </Pressable>
               );
             })}
           </View>
         ))}
-      </View>
+      </View></View>
       <Row style={{ justifyContent: 'space-between' }}>
         <T size={14} muted style={{ flex: 1 }} lines={2}>{last ? (last.kind === 'play' ? `${names[last.seat]}: ${last.words.join(', ')} for ${last.points}` : `${names[last.seat]} ${last.kind === 'pass' ? 'passed' : 'exchanged tiles'}`) : 'Cover the star with the first word'}</T>
         <T size={14} bold>{view.bagCount} in bag</T>
       </Row>
       {seat !== null && !view.result && <>
-        <Row gap={4} style={{ justifyContent: 'center', minHeight: rackSize + 12, backgroundColor: '#5E3819', borderRadius: 10, padding: 6 }}>
+        <Row gap={4} style={{ justifyContent: 'center', height: rackSize + 22, paddingBottom: 12, paddingTop: 6 }}><Wood w={width} h={rackSize + 22} tone="#8A4F24" /><View style={{ position: 'absolute', left: 6, right: 6, bottom: 4, height: 9, borderRadius: 4, backgroundColor: '#5B2F10', borderTopWidth: 1.5, borderColor: '#C98848' }} />
           {order.filter((i) => i < rack.length).map((i) => put.some((p) => p.slot === i) ? <View key={i} style={{ width: rackSize, height: rackSize }} /> : (
             <Pressable key={i} testID={`rack-${i}`} accessibilityRole="button" accessibilityLabel={`${rack[i] === '_' ? 'Blank' : rack[i]} tile${slot === i ? ', selected' : ''}`} onPress={() => setSlot(slot === i ? null : i)}><Tile letter={rack[i]} size={rackSize} on={slot === i} /></Pressable>
           ))}

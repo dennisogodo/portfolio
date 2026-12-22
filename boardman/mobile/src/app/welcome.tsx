@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { GameArt } from '@/GameArt';
+import { BoardcoinArt } from '@/fx';
 import { C } from '@/theme';
-import { Button, H, Screen, T } from '@/ui';
+import { Button, H, Row, Screen, T } from '@/ui';
 
 export default function Welcome() {
   return (
@@ -14,6 +15,7 @@ export default function Welcome() {
         <View style={{ gap: 8 }}>
           <H size={44} style={{ color: C.gold }}>Boardman</H>
           <T size={18}>Six classic board games, played live against real people.</T>
+          <Row gap={10}><BoardcoinArt size={34} /><T bold size={16} color={C.gold} style={{ flex: 1 }}>Play daily, earn Boardcoins. We call it Proof of Play.</T></Row>
         </View>
         <View style={{ gap: 10 }}>
           <Button title="Create an account" onPress={() => router.push('/register')} />

@@ -8,6 +8,7 @@ import { ApiError, bad, conflict, forbidden, notFound } from './errors';
 import { activeProviders, confirmPayment, handleWebhook, sandboxPaid, startPayment } from './payments';
 import { playMove, resign } from './play';
 import { ageOn, blocked, createRoom, invite, joinRoom, leaveRoom, loadRoom, mayView, presentRoom, rematch, setReady, stakingBlock } from './rooms';
+import { boardcoinInfo } from './rewards';
 import { getSettings } from './settings';
 import { post } from './wallet';
 
@@ -378,6 +379,13 @@ export async function apiRoutes(app: FastifyInstance, { auth, geo, limit }: Rout
     const { before } = z.object({ before: z.coerce.number().int().optional() }).parse(req.query);
     return rows(pool, `select id, kind, available_delta as "available", locked_delta as "locked", available_after as "balance", commission, note, room_id as "room", created_at as "at" from wallet_transactions
       where user_id = $1 and ($2::bigint is null or id < $2) order by id desc limit 40`, [u.id, before ?? null]);
+  });
+  app.get('/boardcoin', async (req) => boardcoinInfo((await auth(req)).id));
+  app.put('/boardcoin/news', async (req) => {
+    const u = await auth(req);
+    const { on } = z.object({ on: z.boolean() }).parse(req.body);
+    await pool.query(on ? 'insert into news_list (user_id) values ($1) on conflict do nothing' : 'delete from news_list where user_id = $1', [u.id]);
+    return { ok: true };
   });
   app.get('/packages', async (req) => {
     await auth(req);

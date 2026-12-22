@@ -41,6 +41,7 @@ export function adminRoutes(app: FastifyInstance, authenticate: (req: FastifyReq
       (select coalesce(sum(locked),0) from wallets)::bigint as coins_locked,
       (select count(*) from reports where status = 'open')::int as open_reports,
       (select count(*) from fraud_flags where status = 'open')::int as open_flags,
+      (select coalesce(sum(amount),0) from play_rewards)::bigint as play_rewards, (select count(*) from news_list)::int as news_list,
       (select count(*) from payments where status = 'mismatch')::int as payment_mismatches`);
   });
 
@@ -227,11 +228,12 @@ export function adminRoutes(app: FastifyInstance, authenticate: (req: FastifyReq
   });
   app.post('/admin/api/broadcast', async (req) => {
     const a = await guard(req, 'settings');
-    const b = z.object({ title: z.string().min(3).max(80), body: z.string().max(300) }).parse(req.body);
+    const { listOnly, ...b } = z.object({ title: z.string().min(3).max(80), body: z.string().max(300), listOnly: z.boolean().default(false) }).parse(req.body);
     await tx(async (c) => {
-      const to = await rows(c, `insert into notifications (user_id, kind, title, body) select id, 'news', $1, $2 from users where status <> 'suspended' returning user_id`, [b.title, b.body]);
-      for (const u of await rows(c, `select distinct user_id from presence`)) await emit(c, { user: u.user_id, msg: { t: 'notification', kind: 'news', ...b, data: {} } });
-      await audit(c, a.id, 'broadcast', null, { ...b, recipients: to.length }, req.ip);
+      const to = await rows(c, `insert into notifications (user_id, kind, title, body) select id, 'news', $1, $2 from users where status <> 'suspended' and (not $3 or id in (select user_id from news_list)) returning user_id`, [b.title, b.body, listOnly]);
+      const sent = new Set(to.map((t) => t.user_id));
+      for (const u of (await rows(c, `select distinct user_id from presence`)).filter((p) => sent.has(p.user_id))) await emit(c, { user: u.user_id, msg: { t: 'notification', kind: 'news', ...b, data: {} } });
+      await audit(c, a.id, 'broadcast', null, { ...b, listOnly, recipients: to.length }, req.ip);
     });
     return { ok: true };
   });

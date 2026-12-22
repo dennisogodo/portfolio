@@ -73,9 +73,9 @@ try {
   await shot(black, '07-result');
   const after = await Promise.all([a, b].map((p) => api(p, 'GET', '/wallet')));
   const win = black === a ? 0 : 1;
-  assert.equal(after[win].available - before[win].available, 600, 'winner is up 600 (1,600 less the 1,000 stake)');
+  assert.equal(after[win].available - before[win].available, 800, 'winner is up 800 (1,800 less the 1,000 stake)');
   assert.equal(after[1 - win].available - before[1 - win].available, -1000);
-  step('checkmate on the board paid 1,600 to the winner');
+  step('checkmate on the board paid 1,800 to the winner');
   await btn(black, 'Rematch').click();
   await white.waitForFunction(() => document.body.innerText.includes('Join the rematch'));
   await black.getByText(/Waiting for 1 more/).waitFor();
@@ -123,13 +123,15 @@ try {
 
   await a.goto(`${base}/market`);
   await a.getByRole('radio', { name: /Bronze/ }).click(); await shot(a, '12-market');
+  // The Whot game above lasted long enough to earn ada the daily reward.
+  const coin = await api(a, 'GET', '/boardcoin'); assert.ok(coin.today > 0 && coin.rank.earned >= coin.today);
   const had = (await api(a, 'GET', '/wallet')).available;
   await a.getByRole('button', { name: /^Pay/ }).click();
   await a.getByRole('button', { name: /^Pay bm_/ }).click();
   await a.getByText('Payment confirmed').waitFor(); await shot(a, '13-receipt');
   assert.equal((await api(a, 'GET', '/wallet')).available, had + 1000);
   step('sandbox purchase credited once');
-  for (const [path, name] of [['/games', '14-games'], ['/rooms', '15-rooms'], ['/wallet', '16-wallet'], ['/profile', '17-profile'], ['/friends', '18-friends'], ['/settings', '19-settings'], ['/rules/ayo', '20-rules'], ['/nearby', '21-nearby'], ['/notifications', '22-notifications']]) { await a.goto(base + path); await a.waitForTimeout(700); await shot(a, name); }
+  for (const [path, name] of [['/games', '14-games'], ['/rooms', '15-rooms'], ['/boardcoin', '16-boardcoin'], ['/wallet', '16-wallet'], ['/profile', '17-profile'], ['/friends', '18-friends'], ['/settings', '19-settings'], ['/rules/ayo', '20-rules'], ['/nearby', '21-nearby'], ['/notifications', '22-notifications']]) { await a.goto(base + path); await a.waitForTimeout(700); await shot(a, name); }
 
   // A new player opens a friend's private invitation link, signs up, and lands in the room.
   const inv = await api(a, 'POST', '/rooms', { game: 'chess', visibility: 'private', seats: 2, stake: 0 });

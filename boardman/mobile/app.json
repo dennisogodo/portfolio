@@ -6,19 +6,19 @@
     "orientation": "portrait",
     "scheme": "boardman",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#101713",
+    "backgroundColor": "#071A14",
     "icon": "./assets/icon.png",
     "ios": { "bundleIdentifier": "app.boardman.club", "supportsTablet": true },
     "android": {
       "package": "app.boardman.club",
-      "adaptiveIcon": { "foregroundImage": "./assets/adaptive.png", "backgroundColor": "#123C32" },
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive.png", "backgroundColor": "#0C6B4F" },
       "permissions": ["ACCESS_COARSE_LOCATION"],
       "blockedPermissions": ["android.permission.ACCESS_FINE_LOCATION", "android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW"]
     },
     "web": { "output": "single", "favicon": "./assets/favicon.png", "bundler": "metro" },
     "plugins": [
       "expo-router",
-      ["expo-splash-screen", { "backgroundColor": "#101713", "image": "./assets/splash.png", "imageWidth": 160 }],
+      ["expo-splash-screen", { "backgroundColor": "#071A14", "image": "./assets/splash.png", "imageWidth": 160 }],
       ["expo-location", { "locationAlwaysAndWhenInUsePermission": false, "locationAlwaysPermission": false, "motionUsagePermission": false, "locationWhenInUsePermission": "Boardman uses your approximate location to show players near you. Other players only ever see a distance range." }],
       ["expo-image-picker", { "photosPermission": "Choose a profile picture.", "cameraPermission": false, "microphonePermission": false }],
       ["expo-audio", { "microphonePermission": false, "enableBackgroundPlayback": false }],

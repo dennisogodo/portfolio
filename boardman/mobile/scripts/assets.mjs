@@ -19,10 +19,10 @@ wav('turn', 0.4, (t) => tone(t, 587, 0, 0.18) + tone(t, 784, 0.13, 0.26));
 wav('win', 1.1, (t) => tone(t, 523, 0, 0.3) + tone(t, 659, 0.15, 0.3) + tone(t, 784, 0.3, 0.35) + tone(t, 1047, 0.48, 0.6, 0.35));
 wav('end', 0.7, (t) => tone(t, 392, 0, 0.3) + tone(t, 311, 0.2, 0.5));
 
-const mark = (bg, pad) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">${bg ? '<rect width="100" height="100" fill="#123C32"/>' : ''}
-<g transform="translate(${pad} ${pad}) scale(${(100 - pad * 2) / 100})"><rect x="12" y="12" width="76" height="76" rx="14" fill="#F5F0E6"/>
-<path d="M12 50h38V12H26a14 14 0 0 0-14 14zM50 50h38v24a14 14 0 0 1-14 14H50z" fill="#D6A84F"/>
-<path d="M37 27h17c9 0 14 4.5 14 11 0 5-2.5 8.5-7 10 6 1.2 9.5 5.3 9.5 11C70.5 67.5 64 73 54 73H37zM47 35v10h6c3.5 0 5.5-1.7 5.5-5S56.5 35 53 35zm0 17.500V65h7c4 0 6.3-2.2 6.3-6.200S58 52.5 54 52.500z" fill="#123C32"/></g></svg>`;
+const mark = (bg, pad) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">${bg ? '<rect width="100" height="100" fill="#0C6B4F"/>' : ''}
+<g transform="translate(${pad} ${pad}) scale(${(100 - pad * 2) / 100})"><rect x="12" y="12" width="76" height="76" rx="14" fill="#FFF8EA"/>
+<path d="M12 50h38V12H26a14 14 0 0 0-14 14zM50 50h38v24a14 14 0 0 1-14 14H50z" fill="#FFC53D"/>
+<path d="M37 27h17c9 0 14 4.5 14 11 0 5-2.5 8.5-7 10 6 1.2 9.5 5.3 9.5 11C70.5 67.5 64 73 54 73H37zM47 35v10h6c3.5 0 5.5-1.7 5.5-5S56.5 35 53 35zm0 17.500V65h7c4 0 6.3-2.2 6.3-6.200S58 52.5 54 52.500z" fill="#0C6B4F"/></g></svg>`;
 const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch();
 for (const [file, size, bg, pad] of [['icon', 1024, true, 6], ['adaptive', 1024, false, 20], ['splash', 512, false, 0], ['favicon', 64, true, 0]]) {
